@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cybersecurity Lab</title>
+<meta name="claude:search" content="Portfolio interactivo de un laboratorio de ciberseguridad con enfoque en SOC, pentesting y análisis defensivo. Incluye un panel SOC simulado con alertas en vivo, una cadena de ataque clicable, un catálogo de herramientas Blue Team y Red Team, la topología del laboratorio y una terminal falsa. Estilo oscuro de centro de operaciones de seguridad.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Unbounded:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* Idea de layout: una sola columna ancha, dividida en dos mitades de color (azul defensa / coral ataque) que se encuentran en cada sección. */
+:root{
+  --bg:#0a0e1a;
+  --panel:#111830;
+  --line:#222c4d;
+  --ink:#e8ecf8;
+  --mute:#8d97b8;
+  --blue:#52a8ff;
+  --red:#ff6a5c;
+  --amber:#ffc24d;
+  --violet:#c07bff;
+  --f-display:"Unbounded","Arial Black",sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--f-body);overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:4px}
+.wrap{width:min(1180px,100% - 32px);margin-inline:auto}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.1;letter-spacing:-.02em}
+h2{font-size:clamp(1.6rem,3.6vw,2.5rem);font-weight:700}
+.mono{font-family:var(--f-mono)}
+.eyebrow{font:500 .75rem/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);display:flex;gap:.7rem;align-items:center;margin-bottom:1rem}
+.eyebrow i{width:36px;height:2px;background:linear-gradient(90deg,var(--blue),var(--red));display:block}
+section{padding:96px 0 0}
+.lead{color:var(--mute);max-width:62ch;margin-top:1rem}
+.blue{color:var(--blue)}.red{color:var(--red)}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(10,14,26,.78);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:56px}
+.logo{font:700 .85rem var(--f-mono);text-decoration:none;display:flex;gap:.5rem;align-items:center}
+.logo b{width:10px;height:10px;border-radius:50%;background:var(--blue);box-shadow:14px 0 0 var(--red);margin-right:14px}
+nav ul{display:flex;gap:4px;list-style:none;padding:0;overflow-x:auto}
+nav a.l{font:500 .78rem var(--f-mono);color:var(--mute);text-decoration:none;padding:8px 10px;border-radius:6px;white-space:nowrap}
+nav a.l:hover{color:var(--ink);background:var(--panel)}
+
+/* hero */
+.hero{position:relative;padding:72px 0 64px;border-bottom:1px solid var(--line);overflow:hidden}
+#net{position:absolute;inset:0;width:100%;height:100%}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 30% 40%,transparent 0,var(--bg) 85%);pointer-events:none}
+.hero .wrap{position:relative;z-index:2}
+.hero h1{font-size:clamp(2.6rem,8.5vw,6.6rem);font-weight:900;margin:.4rem 0 1.4rem}
+.hero h1 span.b{color:var(--blue)}
+.hero h1 span.r{color:var(--red)}
+.hero .tag{font-size:clamp(1rem,2vw,1.25rem);color:var(--ink);max-width:56ch}
+.term-line{font:500 clamp(.85rem,1.6vw,1.05rem) var(--f-mono);color:var(--amber);margin-top:1.8rem;min-height:1.6em}
+.term-line::after{content:"▌";animation:blink 1s steps(2) infinite;color:var(--ink)}
+@keyframes blink{50%{opacity:0}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:2.6rem}
+.stat{background:rgba(17,24,48,.8);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.stat b{display:block;font:700 1.9rem/1 var(--f-display);font-variant-numeric:tabular-nums}
+.stat span{font:400 .78rem var(--f-mono);color:var(--mute)}
+.stat.b b{color:var(--blue)}.stat.r b{color:var(--red)}
+
+/* SOC */
+.soc{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin-top:2rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);font:500 .78rem var(--f-mono);color:var(--mute)}
+.live{display:inline-flex;align-items:center;gap:.5rem}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--red);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.25}}
+button{font:inherit;cursor:pointer;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:4px 10px}
+button:hover{border-color:var(--mute)}
+.log{list-style:none;padding:6px;max-height:430px;overflow:auto}
+.log li{display:grid;grid-template-columns:62px 62px 1fr;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;font:400 .8rem var(--f-mono);cursor:pointer;border-left:3px solid transparent}
+.log li:hover{background:#17204a}
+.log li.sel{background:#1a2552;outline:1px solid var(--blue)}
+.log li.new{animation:in .5s}
+@keyframes in{from{background:#2a3770}}
+.log .t{color:var(--mute)}
+.log .m{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.log .m small{color:var(--mute);margin-left:.6rem}
+.pill{display:inline-block;text-align:center;font:700 .68rem var(--f-mono);padding:2px 0;border-radius:4px;letter-spacing:.06em}
+.s-low{background:#1c3a63;color:#8fc6ff}.s-med{background:#5a4311;color:var(--amber)}.s-high{background:#612019;color:#ff9488}.s-crit{background:#55207a;color:#e1b5ff}
+.log li:has(.s-low){border-left-color:var(--blue)}.log li:has(.s-med){border-left-color:var(--amber)}.log li:has(.s-high){border-left-color:var(--red)}.log li:has(.s-crit){border-left-color:var(--violet)}
+.side{display:flex;flex-direction:column;gap:16px}
+.counts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:14px}
+.counts div{text-align:center;border-radius:8px;padding:10px 4px}
+.counts b{display:block;font:700 1.5rem/1.1 var(--f-display);font-variant-numeric:tabular-nums}
+.counts span{font:500 .66rem var(--f-mono);letter-spacing:.08em}
+#spark{display:block;width:100%;height:96px;padding:6px 10px 12px}
+.detail{padding:16px;font-size:.9rem}
+.detail h3{font:700 1rem var(--f-display);margin-bottom:.6rem}
+.detail pre{background:#0a1028;border:1px solid var(--line);border-radius:8px;padding:10px;font:400 .76rem/1.5 var(--f-mono);color:#9fd0ff;white-space:pre-wrap;word-break:break-word;margin:.6rem 0}
+.detail dt{font:500 .7rem var(--f-mono);color:var(--mute);text-transform:uppercase;letter-spacing:.1em;margin-top:.7rem}
+.detail dd{margin:0}
+.note{font:400 .76rem var(--f-mono);color:var(--mute);margin-top:.9rem}
+
+/* kill chain */
+.chain{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:2rem}
+.chain button{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;min-height:92px;position:relative}
+.chain button b{font:700 .72rem var(--f-mono);color:var(--mute)}
+.chain button span{font:600 .88rem/1.25 var(--f-body)}
+.chain button[aria-pressed="true"]{border-color:var(--red);background:#2a1620}
+.chain button[aria-pressed="true"] b{color:var(--red)}
+.chain button::after{content:"";position:absolute;bottom:-1px;left:0;height:3px;width:100%;background:linear-gradient(90deg,var(--red),var(--blue));opacity:0;border-radius:0 0 10px 10px}
+.chain button[aria-pressed="true"]::after{opacity:1}
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.duel .card{padding:20px;border-top:3px solid}
+.duel .atk{border-top-color:var(--red)}.duel .def{border-top-color:var(--blue)}
+.duel h3{font:700 .95rem var(--f-display);margin-bottom:.4rem}
+.duel p{color:var(--mute);font-size:.92rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:.9rem}
+.chip{font:500 .76rem var(--f-mono);padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:#0c1226}
+.atk .chip{color:#ffaaa1;border-color:#5b2a27}.def .chip{color:#9fd0ff;border-color:#244a77}
+
+/* toolbox */
+.filters{display:flex;gap:8px;margin-top:1.6rem;flex-wrap:wrap}
+.filters button{padding:7px 14px;border-radius:999px;font:500 .8rem var(--f-mono)}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:16px}
+.tool{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px;border-left:3px solid var(--blue)}
+.tool.red{border-left-color:var(--red)}
+.tool h3{font:700 1rem var(--f-mono);letter-spacing:0;color:var(--ink)}
+.tool p{font-size:.88rem;color:var(--mute)}
+.tool .k{font:500 .7rem var(--f-mono);color:var(--blue);letter-spacing:.08em}
+.tool.red .k{color:var(--red)}
+.tool code{font:400 .76rem var(--f-mono);background:#0a1028;border-radius:6px;padding:6px 8px;color:#c7d3ff;margin-top:auto;overflow-x:auto;white-space:nowrap}
+.tool[hidden]{display:none}
+
+/* topology */
+.topo{margin-top:2rem;padding:12px;overflow:hidden}
+#topo{display:block;width:100%;height:auto;min-height:260px}
+#topo text{font-family:var(--f-mono);fill:var(--ink)}
+.legend{display:flex;gap:20px;flex-wrap:wrap;padding:6px 14px 12px;font:400 .78rem var(--f-mono);color:var(--mute)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+
+/* terminal */
+.terminal{margin-top:2rem;background:#070a14;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.terminal .bar{display:flex;gap:7px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line);align-items:center}
+.terminal .bar i{width:11px;height:11px;border-radius:50%;background:var(--line)}
+.terminal .bar i:nth-child(1){background:var(--red)}.terminal .bar i:nth-child(2){background:var(--amber)}.terminal .bar i:nth-child(3){background:var(--blue)}
+.terminal .bar span{margin-left:10px;font:400 .76rem var(--f-mono);color:var(--mute)}
+#out{padding:16px;height:340px;overflow:auto;font:400 .84rem/1.55 var(--f-mono);white-space:pre-wrap;word-break:break-word}
+#out .p{color:var(--blue)}#out .e{color:var(--red)}#out .o{color:var(--amber)}#out .d{color:var(--mute)}
+.prompt{display:flex;gap:8px;padding:0 16px 16px;font:500 .84rem var(--f-mono);align-items:center}
+.prompt label{color:var(--red);white-space:nowrap}
+.prompt input{flex:1;min-width:0;background:transparent;border:0;color:var(--ink);font:inherit;outline:none}
+.prompt:focus-within{box-shadow:inset 0 2px 0 var(--amber)}
+.quick{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 16px}
+.quick button{font:500 .74rem var(--f-mono);padding:4px 10px;color:var(--mute)}
+
+/* certs */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:2rem}
+.cert{padding:22px}
+.cert h3{font:700 1.05rem var(--f-display);margin:.5rem 0}
+.status{font:700 .7rem var(--f-mono);letter-spacing:.1em;padding:3px 8px;border-radius:4px;display:inline-block}
+.done{background:#12402e;color:#7be0ae}.prog{background:#5a4311;color:var(--amber)}
+.dom{display:grid;grid-template-columns:minmax(0,1.7fr) 3fr 40px;gap:10px;align-items:center;font:400 .78rem var(--f-mono);color:var(--mute);margin-top:10px}
+.dom .tr{height:8px;background:#0a1028;border-radius:4px;overflow:hidden}
+.dom .tr i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--violet));border-radius:4px}
+.dom b{color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.goal{margin-top:16px;padding:34px;text-align:center;background:linear-gradient(120deg,#0f2447,#2a1620);border:1px solid var(--line);border-radius:14px}
+.goal h2{font-size:clamp(1.4rem,3.4vw,2.2rem)}
+.goal p{color:var(--mute);margin-top:.8rem}
+footer{padding:56px 0 64px;text-align:center;font:400 .78rem var(--f-mono);color:var(--mute)}
+
+@media (max-width:900px){
+  .soc,.duel,.two{grid-template-columns:1fr}
+  .chain{grid-template-columns:repeat(2,1fr)}
+  section{padding-top:72px}
+}
+@media (max-width:520px){
+  .log li{grid-template-columns:54px 52px 1fr;font-size:.72rem;gap:6px}
+  .counts b{font-size:1.2rem}
+  nav ul{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<nav aria-label="Principal">
+  <div class="wrap">
+    <a class="logo" href="#top"><b></b>cyber_lab</a>
+    <ul>
+      <li><a class="l" href="#soc">SOC</a></li>
+      <li><a class="l" href="#cadena">Cadena</a></li>
+      <li><a class="l" href="#tools">Herramientas</a></li>
+      <li><a class="l" href="#lab">Laboratorio</a></li>
+      <li><a class="l" href="#terminal">Terminal</a></li>
+      <li><a class="l" href="#objetivo">Objetivo</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <canvas id="net" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="eyebrow"><i></i>Laboratorio personal · Granada, España</div>
+    <h1>Cyber<br><span class="b">Blue</span> <span class="r">Red</span><br>Lab</h1>
+    <p class="tag">Miguel Martín. Aprendo a defender atacando primero: monto el ataque en mi laboratorio y después busco su huella en los logs.</p>
+    <div class="term-line" id="typed" aria-live="off">$ nmap -sV 192.168.56.101</div>
+    <div class="stats">
+      <div class="stat b"><b data-n="4">4</b><span>herramientas defensivas</span></div>
+      <div class="stat r"><b data-n="11">11</b><span>herramientas ofensivas</span></div>
+      <div class="stat"><b data-n="3">3</b><span>máquinas objetivo en el lab</span></div>
+      <div class="stat"><b>SOC L1</b><span>puesto al que apunto</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section id="soc">
+  <div class="wrap">
+    <div class="eyebrow"><i></i>01 · Blue Team</div>
+    <h2>Así se ve mi ataque desde el SOC</h2>
+    <p class="lead">Cada escaneo y cada fuerza bruta que lanzo desde Kali deja rastro. Este panel reproduce ese flujo con alertas simuladas. Pulsa una alerta para ver cómo la investigaría.</p>
+
+    <div class="soc">
+      <div class="card">
+        <div class="card-h">
+          <span class="live"><i></i>cola de alertas · simulada</span>
+          <button id="pause" type="button" aria-pressed="false">Pausar</button>
+        </div>
+        <ul class="log" id="log" aria-label="Alertas recientes"></ul>
+      </div>
+      <div class="side">
+        <div class="card">
+          <div class="counts" id="counts"></div>
+          <svg id="spark" viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label="Alertas por intervalo"></svg>
+        </div>
+        <div class="card detail" id="detail"></div>
+      </div>
+    </div>
+    <p class="note">Datos inventados para la demostración. Las direcciones pertenecen a la red privada del laboratorio.</p>
+  </div>
+</section>
+
+<section id="cadena">
+  <div class="wrap">
+    <div class="eyebrow"><i></i>02 · Cadena de ataque</div>
+    <h2>Siete pasos, dos puntos de vista</h2>
+    <p class="lead">Elige una fase. A la izquierda, qué hago yo como atacante. A la derecha, dónde debería saltar una alerta.</p>
+    <div class="chain" id="chain" role="group" aria-label="Fases de la cadena de ataque"></div>
+    <div class="duel">
+      <div class="card atk" id="atk"></div>
+      <div class="card def" id="def"></div>
+    </div>
+  </div>
+</section>
+
+<section id="tools">
+  <div class="wrap">
+    <div class="eyebrow"><i></i>03 · Arsenal</div>
+    <h2>Quince herramientas, un mismo objetivo</h2>
+    <p class="lead">Todo lo que he practicado, con la línea de comando típica de cada una.</p>
+    <div class="filters" role="group" aria-label="Filtrar por equipo">
+      <button type="button" data-f="all" aria-pressed="true">Todas</button>
+      <button type="button" data-f="blue" aria-pressed="false">Blue Team</button>
+      <button type="button" data-f="red" aria-pressed="false">Red Team</button>
+    </div>
+    <div class="tools" id="toolgrid"></div>
+  </div>
+</section>
+
+<section id="lab">
+  <div class="wrap">
+    <div class="eyebrow"><i></i>04 · Entorno</div>
+    <h2>Un laboratorio que cabe en un portátil</h2>
+    <p class="lead">VirtualBox y Docker sobre Kali Linux. El tráfico rojo va del atacante a los objetivos. El azul viaja del sensor al SIEM.</p>
+    <div class="card topo">
+      <svg id="topo" viewBox="0 0 900 360" role="img" aria-label="Diagrama de red del laboratorio: Kali, switch virtual, Metasploitable2, DVWA, Suricata y Splunk">
+        <g stroke="#222c4d" stroke-width="2" fill="none">
+          <path id="e1" d="M150 180 H380"/>
+          <path id="e2" d="M470 150 L660 60"/>
+          <path id="e3" d="M470 210 L660 180"/>
+          <path id="e4" d="M425 215 V300 H560"/>
+          <path id="e5" d="M670 300 H740"/>
+        </g>
+        <g id="nodes"></g>
+      </svg>
+      <div class="legend">
+        <span><i style="background:var(--red)"></i>ataque</span>
+        <span><i style="background:var(--blue)"></i>telemetría</span>
+        <span>red host-only 192.168.56.0/24</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="terminal">
+  <div class="wrap">
+    <div class="eyebrow"><i></i>05 · Pruébalo</div>
+    <h2>Terminal del laboratorio</h2>
+    <p class="lead">Una consola de mentira con respuestas de verdad sobre mi trabajo. Escribe <span class="mono" style="color:var(--amber)">help</span> o pulsa un atajo.</p>
+    <div class="terminal">
+      <div class="bar"><i></i><i></i><i></i><span>miguel@kali: ~/lab</span></div>
+      <div id="out" tabindex="0" role="log" aria-live="polite"></div>
+      <form class="prompt" id="form" autocomplete="off">
+        <label for="cmd">miguel@kali:~$</label>
+        <input id="cmd" type="text" spellcheck="false" autocapitalize="off" aria-label="Comando">
+      </form>
+      <div class="quick" id="quick"></div>
+    </div>
+  </div>
+</section>
+
+<section id="objetivo">
+  <div class="wrap">
+    <div class="eyebrow"><i></i>06 · Hoja de ruta</div>
+    <h2>Lo conseguido y lo que viene</h2>
+    <div class="two">
+      <div class="card cert">
+        <span class="status done">COMPLETADA</span>
+        <h3>Cisco Introduction to Cybersecurity</h3>
+        <p style="color:var(--mute)">La base: amenazas, ataques comunes, defensa de redes y protección de datos.</p>
+      </div>
+      <div class="card cert">
+        <span class="status prog">EN PROGRESO</span>
+        <h3>CompTIA Security+ (SY0-701)</h3>
+        <p style="color:var(--mute)">Peso de cada dominio en el examen. El laboratorio entrena sobre todo Operaciones de seguridad.</p>
+        <div id="domains"></div>
+      </div>
+    </div>
+    <div class="goal">
+      <div class="eyebrow" style="justify-content:center"><i></i>Objetivo<i></i></div>
+      <h2>Analista SOC de nivel 1</h2>
+      <p>Granada, España · Splunk, Suricata y Wireshark de día, Kali de noche.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer>cyber_lab · hecho con curiosidad y mucho café · todo el contenido ofensivo se practica solo en mi laboratorio</footer>
+
+<script>
+(function(){
+"use strict";
+var RM = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var $ = function(s,r){return (r||document).querySelector(s)};
+var BLUE="#52a8ff", RED="#ff6a5c";
+
+/* ---------- Hero network ---------- */
+(function(){
+  var c=$("#net"), x=c.getContext("2d"), W,H,nodes=[],packets=[],mouse={x:-999,y:-999};
+  function size(){
+    var r=c.parentNode.getBoundingClientRect(), d=Math.min(window.devicePixelRatio||1,2);
+    W=r.width;H=r.height;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
+    var n=Math.round(Math.min(90,W*H/14000));
+    nodes=[];
+    for(var i=0;i<n;i++)nodes.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,t:Math.random()<.5?0:1,r:1.6+Math.random()*1.8});
+  }
+  function frame(){
+    x.clearRect(0,0,W,H);
+    for(var i=0;i<nodes.length;i++){
+      var a=nodes[i];
+      if(!RM){a.x+=a.vx;a.y+=a.vy;if(a.x<0||a.x>W)a.vx*=-1;if(a.y<0||a.y>H)a.vy*=-1;}
+      var dm=Math.hypot(a.x-mouse.x,a.y-mouse.y);
+      if(dm<110&&!RM){a.x+=(a.x-mouse.x)/dm*1.2;a.y+=(a.y-mouse.y)/dm*1.2}
+      for(var j=i+1;j<nodes.length;j++){
+        var b=nodes[j],d=Math.hypot(a.x-b.x,a.y-b.y);
+        if(d<130){x.strokeStyle="rgba(141,151,184,"+(0.22*(1-d/130))+")";x.lineWidth=1;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();
+          if(!RM&&packets.length<28&&Math.random()<.0012)packets.push({a:a,b:b,p:0,c:a.t?RED:BLUE});}
+      }
+    }
+    for(i=0;i<nodes.length;i++){var n=nodes[i];x.fillStyle=n.t?RED:BLUE;x.globalAlpha=.85;x.beginPath();x.arc(n.x,n.y,n.r,0,6.283);x.fill();}
+    x.globalAlpha=1;
+    for(i=packets.length-1;i>=0;i--){
+      var p=packets[i];p.p+=.018;
+      if(p.p>=1){packets.splice(i,1);continue}
+      var px=p.a.x+(p.b.x-p.a.x)*p.p,py=p.a.y+(p.b.y-p.a.y)*p.p;
+      x.fillStyle=p.c;x.shadowColor=p.c;x.shadowBlur=12;x.beginPath();x.arc(px,py,2.8,0,6.283);x.fill();x.shadowBlur=0;
+    }
+    if(!RM)requestAnimationFrame(frame);
+  }
+  size();frame();
+  window.addEventListener("resize",function(){size();if(RM)frame()});
+  c.parentNode.addEventListener("mousemove",function(e){var r=c.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top});
+})();
+
+/* ---------- Typed lines ---------- */
+(function(){
+  var el=$("#typed"); if(RM)return;
+  var lines=["$ nmap -sV 192.168.56.101","$ hydra -l msfadmin -P pass.txt ssh://192.168.56.101","$ index=ids alert.severity=1 | stats count by src_ip","$ suricata -c suricata.yaml -i vboxnet0","$ sqlmap -u \"http://dvwa.lab/vulnerabilities/sqli/?id=1\" --batch"];
+  var li=0,ci=lines[0].length,dir=-1,wait=0;
+  setInterval(function(){
+    if(wait>0){wait--;return}
+    ci+=dir;
+    el.firstChild.nodeValue=lines[li].slice(0,ci);
+    if(dir===1&&ci>=lines[li].length){dir=-1;wait=22}
+    if(dir===-1&&ci<=2){dir=1;li=(li+1)%lines.length;wait=4}
+  },42);
+  wait=40;
+})();
+
+/* ---------- SOC panel ---------- */
+var RULES=[
+ {n:"ET SCAN Nmap SYN scan",s:"med",tool:"Suricata",src:"192.168.56.10",dst:"192.168.56.101",
+  spl:'index=ids sourcetype=suricata alert.signature="*Nmap*"\n| stats dc(dest_port) as puertos by src_ip',
+  what:"Un mismo origen toca muchos puertos en pocos segundos. Es reconocimiento.",
+  act:"Confirmar si el origen es un escáner autorizado. Si no, vigilar al origen y bloquear si insiste."},
+ {n:"SSH fuerza bruta (Hydra)",s:"high",tool:"Splunk",src:"192.168.56.10",dst:"192.168.56.101",
+  spl:'index=auth "Failed password"\n| stats count by src_ip, user\n| where count>10',
+  what:"Decenas de contraseñas fallidas por minuto contra el mismo servicio.",
+  act:"Bloquear el origen, forzar rotación de contraseña de la cuenta atacada y revisar si hubo un acceso correcto después."},
+ {n:"FTP vsftpd 2.3.4 backdoor",s:"crit",tool:"Suricata",src:"192.168.56.10",dst:"192.168.56.101",
+  spl:'index=ids alert.signature="*vsftpd*"\n| table _time src_ip dest_ip dest_port',
+  what:"Usuario terminado en :) que abre una shell en el puerto 6200. Es el exploit clásico de Metasploit.",
+  act:"Aislar el host, actualizar vsftpd y buscar conexiones al puerto 6200."},
+ {n:"SQLi UNION SELECT (sqlmap)",s:"high",tool:"ZAP / Suricata",src:"192.168.56.10",dst:"192.168.56.102",
+  spl:'index=web uri_query="*UNION*SELECT*"\n| stats count by src_ip, uri_path',
+  what:"Parámetros con sentencias SQL y un User-Agent de sqlmap.",
+  act:"Bloquear en el WAF, parametrizar la consulta en la aplicación y revisar qué datos salieron."},
+ {n:"Nikto escaneo web",s:"med",tool:"Suricata",src:"192.168.56.10",dst:"192.168.56.102",
+  spl:'index=web http_user_agent="*Nikto*"\n| stats count by src_ip',
+  what:"Cientos de peticiones a rutas conocidas en pocos segundos.",
+  act:"Limitar la tasa de peticiones y revisar qué rutas respondieron con 200."},
+ {n:"Shell inversa saliente :4444",s:"crit",tool:"Wireshark",src:"192.168.56.101",dst:"192.168.56.10",
+  spl:'index=net dest_port=4444 direction=outbound\n| stats sum(bytes) by src_ip, dest_ip',
+  what:"Un servidor inicia una conexión larga hacia un puerto típico de Metasploit. Netcat o meterpreter.",
+  act:"Cortar la conexión, aislar el servidor y capturar memoria antes de apagar."},
+ {n:"ICMP inusual (ping sweep)",s:"low",tool:"Wireshark",src:"192.168.56.10",dst:"192.168.56.0/24",
+  spl:'index=net protocol=icmp\n| stats dc(dest_ip) as hosts by src_ip',
+  what:"Un origen envía echo request a toda la subred.",
+  act:"Normalmente basta con registrar. Correlacionar con un escaneo de puertos posterior."},
+ {n:"Telnet en texto claro",s:"med",tool:"Wireshark",src:"192.168.56.10",dst:"192.168.56.101",
+  spl:'index=net dest_port=23\n| table _time src_ip dest_ip',
+  what:"Credenciales viajando sin cifrar, visibles al seguir el flujo TCP.",
+  act:"Desactivar telnet y migrar a SSH."},
+ {n:"Hash exfiltrado (John the Ripper)",s:"high",tool:"Splunk",src:"192.168.56.101",dst:"192.168.56.10",
+  spl:'index=host file_path="/etc/shadow" action=read\n| stats count by user, process',
+  what:"Lectura de /etc/shadow por un proceso inesperado.",
+  act:"Rotar todas las credenciales del host y revisar movimientos laterales."}
+];
+var SEV={low:"BAJA",med:"MEDIA",high:"ALTA",crit:"CRÍTICA"};
+var counts={low:0,med:0,high:0,crit:0};
+var buckets=[];for(var q=0;q<40;q++)buckets.push(0);
+var events=[],selected=null,paused=false,seq=0;
+var logEl=$("#log"),detEl=$("#detail"),cntEl=$("#counts"),spark=$("#spark");
+
+function pad(n){return n<10?"0"+n:""+n}
+function clock(d){return pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds())}
+function pick(){var w=[0,0,1,1,1,2,2,3,3,4,4,5,6,7,8,1,0,3];return RULES[w[Math.floor(Math.random()*w.length)]]}
+function addEvent(initial,offset){
+  var r=pick(),d=new Date(Date.now()-(offset||0)*1000);
+  var e={id:++seq,r:r,t:clock(d),tx:1000+Math.floor(Math.random()*8999)};
+  events.unshift(e);if(events.length>40)events.pop();
+  counts[r.s]++;buckets[buckets.length-1]++;
+  if(!selected)selected=e;
+  return e;
+}
+function renderCounts(){
+  var cols={low:["#1c3a63","#8fc6ff"],med:["#5a4311","#ffc24d"],high:["#612019","#ff9488"],crit:["#55207a","#e1b5ff"]},h="";
+  for(var k in cols)h+='<div style="background:'+cols[k][0]+';color:'+cols[k][1]+'"><b>'+counts[k]+'</b><span>'+SEV[k]+'</span></div>';
+  cntEl.innerHTML=h;
+}
+function renderLog(newId){
+  var h="";
+  events.slice(0,14).forEach(function(e){
+    h+='<li tabindex="0" role="button" data-id="'+e.id+'" class="'+(selected&&selected.id===e.id?"sel ":"")+(e.id===newId?"new":"")+'">'+
+       '<span class="t">'+e.t+'</span><span class="pill s-'+e.r.s+'">'+SEV[e.r.s]+'</span>'+
+       '<span class="m">'+e.r.n+'<small>'+e.r.src+' → '+e.r.dst+'</small></span></li>';
+  });
+  logEl.innerHTML=h;
+}
+function renderDetail(){
+  var e=selected;if(!e)return;var r=e.r;
+  detEl.innerHTML='<h3>'+r.n+'</h3><span class="pill s-'+r.s+'" style="padding:2px 10px">'+SEV[r.s]+'</span>'+
+   '<dl><dt>Qué significa</dt><dd>'+r.what+'</dd><dt>Detectado por</dt><dd>'+r.tool+' · ticket #'+e.tx+'</dd>'+
+   '<dt>Búsqueda en Splunk</dt><dd><pre>'+r.spl.replace(/</g,"&lt;")+'</pre></dd><dt>Qué haría</dt><dd>'+r.act+'</dd></dl>';
+}
+function renderSpark(){
+  var mx=Math.max(4,Math.max.apply(null,buckets)),w=300,h=80,pts=buckets.map(function(v,i){return [i*(w/(buckets.length-1)),h-6-(v/mx)*(h-16)]});
+  var line=pts.map(function(p,i){return(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)}).join(" ");
+  var last=pts[pts.length-1];
+  var grid="";for(var g=1;g<4;g++)grid+='<line x1="0" x2="300" y1="'+(g*20)+'" y2="'+(g*20)+'" stroke="#222c4d" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+  spark.innerHTML=grid+'<path d="'+line+' L300 80 L0 80Z" fill="rgba(82,168,255,.16)"/><path d="'+line+'" fill="none" stroke="#52a8ff" stroke-width="2" vector-effect="non-scaling-stroke"/>'+
+    '<circle cx="'+last[0]+'" cy="'+last[1]+'" r="3.5" fill="#ff6a5c"/>';
+}
+function select(id){
+  for(var i=0;i<events.length;i++)if(events[i].id===+id){selected=events[i];break}
+  renderLog();renderDetail();
+}
+logEl.addEventListener("click",function(ev){var li=ev.target.closest("li");if(li)select(li.dataset.id)});
+logEl.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){var li=ev.target.closest("li");if(li){ev.preventDefault();select(li.dataset.id);var n=logEl.querySelector('[data-id="'+li.dataset.id+'"]');if(n)n.focus()}}});
+$("#pause").addEventListener("click",function(){paused=!paused;this.textContent=paused?"Reanudar":"Pausar";this.setAttribute("aria-pressed",paused)});
+for(var i=12;i>=1;i--){if(i%3===0)buckets.push(buckets.shift());addEvent(true,i*4);}
+buckets=buckets.map(function(){return Math.floor(Math.random()*4)});buckets[buckets.length-1]=2;
+selected=events.filter(function(e){return e.r.s==="crit"})[0]||events[0];
+renderCounts();renderLog();renderDetail();renderSpark();
+if(!RM)setInterval(function(){
+  if(paused)return;
+  var n=Math.random()<.35?2:1,id;
+  for(var k=0;k<n;k++)id=addEvent().id;
+  renderCounts();renderLog(id);renderSpark();
+},1700);
+if(!RM)setInterval(function(){if(paused)return;buckets.push(0);buckets.shift();renderSpark()},4000);
+
+/* ---------- Kill chain ---------- */
+var CHAIN=[
+ {n:"Reconocimiento",a:"Descubro qué hay vivo y qué puertos escuchan.",at:["Nmap","Nikto"],d:"Un escaneo deja decenas de intentos de conexión en pocos segundos. Es la señal más temprana.",dt:["Suricata","Wireshark"]},
+ {n:"Armamento",a:"Preparo la carga: un exploit de Metasploit o una página falsa.",at:["Metasploit","SET"],d:"Aquí casi no hay telemetría en la red. La defensa depende de inteligencia de amenazas y de endurecer.",dt:["Inteligencia","Hardening"]},
+ {n:"Entrega",a:"Hago llegar el payload: un correo de phishing o un servicio expuesto.",at:["SET","Hydra"],d:"Filtrado de correo, dominios recién creados y picos de autenticaciones fallidas.",dt:["Splunk","Filtro de correo"]},
+ {n:"Explotación",a:"Aprovecho el fallo: vsftpd 2.3.4, Samba, una inyección SQL.",at:["Metasploit","SQLmap","Burp Suite"],d:"Firmas de exploit en el IDS y peticiones web con patrones de inyección.",dt:["Suricata","OWASP ZAP"]},
+ {n:"Instalación",a:"Dejo persistencia: un usuario nuevo o una bindshell.",at:["Netcat","Metasploit"],d:"Procesos y puertos nuevos que nadie ha autorizado. Cambios en cuentas y servicios.",dt:["Splunk","Wireshark"]},
+ {n:"Mando y control",a:"Mantengo una shell inversa hacia mi máquina.",at:["Netcat","Metasploit"],d:"Conexiones salientes largas a puertos raros y tráfico periódico con forma de latido.",dt:["Wireshark","Suricata"]},
+ {n:"Acciones",a:"Saco hashes y los crackeo para escalar o moverme.",at:["John the Ripper","Hydra","Medusa"],d:"Lecturas de /etc/shadow y volúmenes de salida anómalos.",dt:["Splunk","Alertas de host"]}
+];
+var chainEl=$("#chain");
+chainEl.innerHTML=CHAIN.map(function(c,i){return'<button type="button" data-i="'+i+'" aria-pressed="'+(i===3)+'"><b>0'+(i+1)+'</b><span>'+c.n+'</span></button>'}).join("");
+function showChain(i){
+  var c=CHAIN[i];
+  $("#atk").innerHTML='<h3 class="red">Rojo · '+c.n+'</h3><p>'+c.a+'</p><div class="chips">'+c.at.map(function(t){return'<span class="chip">'+t+'</span>'}).join("")+'</div>';
+  $("#def").innerHTML='<h3 class="blue">Azul · detección</h3><p>'+c.d+'</p><div class="chips">'+c.dt.map(function(t){return'<span class="chip">'+t+'</span>'}).join("")+'</div>';
+  [].forEach.call(chainEl.children,function(b,k){b.setAttribute("aria-pressed",k===i)});
+}
+chainEl.addEventListener("click",function(e){var b=e.target.closest("button");if(b)showChain(+b.dataset.i)});
+showChain(3);
+
+/* ---------- Toolbox ---------- */
+var TOOLS=[
+ {n:"Splunk SIEM",t:"blue",k:"SIEM",d:"Ingesta de logs, alertas en tiempo real y threat hunting.",c:"index=auth | stats count by src_ip"},
+ {n:"Wireshark",t:"blue",k:"TRÁFICO",d:"Análisis de paquetes: ICMP, FTP, TCP y SSH.",c:"tcp.port==21 && ftp.request.command"},
+ {n:"Suricata",t:"blue",k:"IDS/IPS",d:"Detección con reglas sobre el tráfico del laboratorio.",c:"alert tcp any any -> $HOME_NET 6200 (msg:\"vsftpd\")"},
+ {n:"OWASP ZAP",t:"blue",k:"WEB",d:"Análisis de vulnerabilidades en aplicaciones web.",c:"zap-baseline.py -t http://dvwa.lab"},
+ {n:"Kali Linux",t:"red",k:"SISTEMA",d:"Mi sistema principal de pentesting.",c:"sudo apt update && sudo apt full-upgrade"},
+ {n:"Metasploit",t:"red",k:"EXPLOTACIÓN",d:"Explotación de vsftpd, bindshell y Samba en Metasploitable2.",c:"use exploit/unix/ftp/vsftpd_234_backdoor"},
+ {n:"Nmap",t:"red",k:"RECONOCIMIENTO",d:"Escaneo y descubrimiento de redes y servicios.",c:"nmap -sV -O 192.168.56.101"},
+ {n:"Burp Suite",t:"red",k:"WEB",d:"Intercepta y modifica el tráfico web paso a paso.",c:"Proxy 127.0.0.1:8080 → Intercept on"},
+ {n:"SQLmap",t:"red",k:"INYECCIÓN",d:"Inyecciones SQL automatizadas contra DVWA.",c:"sqlmap -u \"…/sqli/?id=1\" --dbs"},
+ {n:"Hydra / Medusa",t:"red",k:"FUERZA BRUTA",d:"Ataques de diccionario contra SSH y FTP.",c:"hydra -l user -P rockyou.txt ssh://host"},
+ {n:"John the Ripper",t:"red",k:"HASHES",d:"Crackeo de hashes de contraseñas.",c:"john --wordlist=rockyou.txt hashes.txt"},
+ {n:"Aircrack-ng",t:"red",k:"WIFI",d:"Auditoría de seguridad de redes inalámbricas.",c:"aircrack-ng -w wordlist.txt capture.cap"},
+ {n:"Netcat",t:"red",k:"SHELLS",d:"Shells inversas y comunicaciones de red.",c:"nc -lvnp 4444"},
+ {n:"Nikto",t:"red",k:"WEB",d:"Escaneo de configuraciones y archivos peligrosos en servidores web.",c:"nikto -h http://192.168.56.102"},
+ {n:"SET",t:"red",k:"INGENIERÍA SOCIAL",d:"Phishing e ingeniería social, siempre en entorno controlado.",c:"setoolkit → 1) Social-Engineering Attacks"}
+];
+var grid=$("#toolgrid");
+grid.innerHTML=TOOLS.map(function(t){return'<article class="tool '+(t.t==="red"?"red":"")+'" data-t="'+t.t+'"><span class="k">'+t.k+'</span><h3>'+t.n+'</h3><p>'+t.d+'</p><code>'+t.c.replace(/</g,"&lt;")+'</code></article>'}).join("");
+document.querySelector(".filters").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  [].forEach.call(this.children,function(x){x.setAttribute("aria-pressed",x===b)});
+  [].forEach.call(grid.children,function(a){a.hidden=b.dataset.f!=="all"&&a.dataset.t!==b.dataset.f});
+});
+
+/* ---------- Topology ---------- */
+(function(){
+  var NS="http://www.w3.org/2000/svg",g=$("#nodes");
+  var N=[
+   {x:20,y:150,w:130,h:60,l:"Kali Linux",s:"192.168.56.10",c:RED},
+   {x:380,y:145,w:90,h:70,l:"Switch",s:"vboxnet0",c:"#8d97b8"},
+   {x:660,y:30,w:160,h:60,l:"Metasploitable2",s:"192.168.56.101",c:RED},
+   {x:660,y:150,w:160,h:60,l:"DVWA · Docker",s:"192.168.56.102",c:RED},
+   {x:560,y:270,w:110,h:60,l:"Suricata",s:"sensor",c:BLUE},
+   {x:740,y:270,w:140,h:60,l:"Splunk SIEM",s:"192.168.56.50",c:BLUE}
+  ];
+  var html="";
+  N.forEach(function(n){
+    html+='<g><rect x="'+n.x+'" y="'+n.y+'" width="'+n.w+'" height="'+n.h+'" rx="10" fill="#111830" stroke="'+n.c+'" stroke-width="2"/>'+
+      '<text x="'+(n.x+n.w/2)+'" y="'+(n.y+n.h/2-(n.s?2:-4))+'" text-anchor="middle" font-size="13" font-weight="700">'+n.l+'</text>'+
+      (n.s?'<text x="'+(n.x+n.w/2)+'" y="'+(n.y+n.h/2+15)+'" text-anchor="middle" font-size="10.5" style="fill:#8d97b8">'+n.s+'</text>':"")+'</g>';
+  });
+  g.innerHTML=html;
+  var paths=[["e1",RED,1],["e2",RED,1],["e3",RED,1],["e4",BLUE,1],["e5",BLUE,1]];
+  var dots=[],defs=[
+   {p:"e1",c:RED,o:0},{p:"e2",c:RED,o:.3},{p:"e3",c:RED,o:.6},{p:"e4",c:BLUE,o:.1},{p:"e5",c:BLUE,o:.5}
+  ];
+  defs.forEach(function(d){
+    var el=document.createElementNS(NS,"circle");el.setAttribute("r","4.5");el.setAttribute("fill",d.c);el.style.filter="drop-shadow(0 0 5px "+d.c+")";
+    $("#topo").appendChild(el);d.el=el;d.len=document.getElementById(d.p).getTotalLength();dots.push(d);
+  });
+  function place(t){
+    dots.forEach(function(d){
+      var path=document.getElementById(d.p),k=((t/2600)+d.o)%1,pt=path.getPointAtLength(k*d.len);
+      d.el.setAttribute("cx",pt.x);d.el.setAttribute("cy",pt.y);
+    });
+  }
+  place(0);
+  if(!RM)(function loop(t){place(t);requestAnimationFrame(loop)})(0);
+})();
+
+/* ---------- Domains ---------- */
+(function(){
+  var D=[["Conceptos generales",12],["Amenazas y mitigaciones",22],["Arquitectura de seguridad",18],["Operaciones de seguridad",28],["Gestión y supervisión",20]];
+  $("#domains").innerHTML=D.map(function(d){return'<div class="dom"><span>'+d[0]+'</span><div class="tr"><i style="width:'+(d[1]/28*100)+'%"></i></div><b>'+d[1]+'%</b></div>'}).join("");
+})();
+
+/* ---------- Terminal ---------- */
+(function(){
+  var out=$("#out"),inp=$("#cmd"),hist=[],hi=0;
+  function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+  function print(s,cls){var d=document.createElement("div");d.innerHTML=cls?'<span class="'+cls+'">'+s+'</span>':s;out.appendChild(d);out.scrollTop=out.scrollHeight}
+  var NMAP=[
+   "Starting Nmap 7.94 ( https://nmap.org )","Nmap scan report for 192.168.56.101","Host is up (0.00031s latency).",
+   "PORT     STATE SERVICE     VERSION",
+   "21/tcp   open  ftp         vsftpd 2.3.4",
+   "22/tcp   open  ssh         OpenSSH 4.7p1 Debian",
+   "23/tcp   open  telnet      Linux telnetd",
+   "25/tcp   open  smtp        Postfix smtpd",
+   "80/tcp   open  http        Apache httpd 2.2.8",
+   "139/tcp  open  netbios-ssn Samba smbd 3.X",
+   "445/tcp  open  netbios-ssn Samba smbd 3.X",
+   "1524/tcp open  bindshell   Metasploitable root shell",
+   "3306/tcp open  mysql       MySQL 5.0.51a",
+   "6667/tcp open  irc         UnrealIRCd",
+   "Service Info: OSs: Unix, Linux","Nmap done: 1 IP address (1 host up) scanned in 11.82 seconds"];
+  var C={
+   help:function(){return["Comandos: help, whoami, tools, certs, goal, lab, nmap &lt;ip&gt;, hydra, splunk, clear","Pista: prueba <span class=o>nmap 192.168.56.101</span>"]},
+   whoami:function(){return["Miguel Martín · aspirante a analista SOC · Granada","Lo que sé: atacar en laboratorio para defender mejor."]},
+   tools:function(){return["Blue: Splunk, Wireshark, Suricata, OWASP ZAP","Red:  Kali, Metasploit, Nmap, Burp, SQLmap, Hydra, Medusa, John, Aircrack-ng, Netcat, Nikto, SET"]},
+   certs:function(){return["[x] Cisco Introduction to Cybersecurity","[~] CompTIA Security+ (en progreso)"]},
+   goal:function(){return["SOC Analyst nivel 1 · Granada, España"]},
+   lab:function(){return["Kali Linux (VirtualBox + Docker)","Objetivos: Metasploitable2, DVWA","Defensa: Splunk + Suricata + Wireshark"]},
+   splunk:function(){return["index=ids alert.severity&lt;=2 | stats count by signature, src_ip | sort -count","0 resultados en tu navegador. 9 reglas simuladas arriba, en la sección SOC."]},
+   hydra:function(){return["Hydra v9.5 starting at "+new Date().toISOString().slice(0,19).replace("T"," "),"[DATA] attacking ssh://192.168.56.101:22/","[22][ssh] host: 192.168.56.101   login: msfadmin   password: msfadmin","1 of 1 target successfully completed, 1 valid password found","<span class=d>(Credenciales por defecto de Metasploitable2, mi máquina de prácticas.)</span>"]},
+   nmap:function(a){
+     if(!a)return["Uso: nmap &lt;ip&gt;"];
+     if(a.indexOf("192.168.56.")!==0)return["<span class=e>Solo escaneo mi laboratorio (192.168.56.0/24). Objetivo ajeno rechazado.</span>"];
+     return NMAP;
+   },
+   sudo:function(){return["<span class=e>miguel no está en el archivo sudoers. Este incidente será reportado.</span>"]},
+   ls:function(){return["metasploit/  nmap-scans/  splunk-dashboards/  suricata-rules/  wireshark-captures/  README.md"]}
+  };
+  function run(line){
+    line=line.trim();if(!line)return;
+    print('<span class=p>miguel@kali:~$</span> '+esc(line));
+    hist.push(line);hi=hist.length;
+    var p=line.split(/\s+/),cmd=p[0].toLowerCase();
+    if(cmd==="clear"){out.innerHTML="";return}
+    if(C[cmd]){
+      var res=C[cmd](p[1]);
+      if(cmd==="nmap"&&p[1]&&p[1].indexOf("192.168.56.")===0&&!RM){
+        res.forEach(function(l,i){setTimeout(function(){print(esc(l))},i*90)});
+      }else res.forEach(function(l){print(cmd==="help"||cmd==="hydra"||cmd==="splunk"||cmd==="sudo"||/&lt;|<span/.test(l)?l:esc(l))});
+    }else print("<span class=e>"+esc(cmd)+": comando no encontrado.</span> Escribe <span class=o>help</span>.");
+  }
+  $("#form").addEventListener("submit",function(e){e.preventDefault();run(inp.value);inp.value=""});
+  inp.addEventListener("keydown",function(e){
+    if(e.key==="ArrowUp"&&hist.length){hi=Math.max(0,hi-1);inp.value=hist[hi];e.preventDefault()}
+    if(e.key==="ArrowDown"){hi=Math.min(hist.length,hi+1);inp.value=hist[hi]||"";e.preventDefault()}
+  });
+  $("#quick").innerHTML=["help","nmap 192.168.56.101","hydra","tools","whoami","certs"].map(function(c){return'<button type="button" data-c="'+c+'">'+c+'</button>'}).join("");
+  $("#quick").addEventListener("click",function(e){var b=e.target.closest("button");if(b)run(b.dataset.c)});
+  print("Kali GNU/Linux Rolling · lab host-only 192.168.56.0/24","d");
+  run("whoami");run("help");
+})();
+
+})();
+</script>
+</body>
+</html>
