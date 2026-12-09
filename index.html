@@ -170,15 +170,85 @@ button:hover{border-color:var(--mute)}
 .goal p{color:var(--mute);margin-top:.8rem}
 footer{padding:56px 0 64px;text-align:center;font:400 .78rem var(--f-mono);color:var(--mute)}
 
+
+/* progress + toast */
+#prog{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--blue),var(--red));z-index:50}
+#toast{position:fixed;right:16px;bottom:16px;z-index:40;background:var(--panel);border:1px solid var(--red);border-radius:10px;padding:12px 16px;font:500 .8rem var(--f-mono);max-width:min(340px,100% - 32px);transform:translateY(140%);transition:transform .35s;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#toast.on{transform:none}
+#toast a{color:var(--amber)}
+nav a.l.on{color:var(--ink);background:var(--panel);box-shadow:inset 0 -2px 0 var(--blue)}
+
+/* wireshark */
+.ws{margin-top:2rem;overflow:hidden}
+.ws-bar{display:flex;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);align-items:center;flex-wrap:wrap}
+.ws-bar label{font:500 .76rem var(--f-mono);color:var(--mute)}
+.ws-bar input{flex:1;min-width:160px;background:#0a1028;border:1px solid var(--line);border-radius:6px;color:var(--ink);font:400 .82rem var(--f-mono);padding:6px 10px}
+.ws-bar input:focus{outline:none;border-color:var(--amber)}
+.tabs{display:flex;gap:6px}
+.tabs button{font:500 .74rem var(--f-mono);padding:5px 10px}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pk-wrap{overflow-x:auto}
+table.pk{width:100%;min-width:760px;border-collapse:collapse;font:400 .78rem var(--f-mono);font-variant-numeric:tabular-nums}
+table.pk th{text-align:left;color:var(--mute);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}
+table.pk td{padding:6px 10px;white-space:nowrap;border-bottom:1px solid #151d3a}
+table.pk td.info{white-space:normal;min-width:260px}
+table.pk tr{cursor:pointer}
+table.pk tr:hover td{background:#17204a}
+table.pk tr.sel td{background:#1a2552}
+table.pk tr.ftp td{color:#cfe6ff}
+table.pk tr.sh td{color:#ffc3bc;background:rgba(255,106,92,.07)}
+table.pk tr.syn td{color:#c5b7ff}
+table.pk tr[hidden]{display:none}
+.pk-split{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.pk-split>div{padding:14px 16px;min-width:0}
+.pk-split>div+div{border-left:1px solid var(--line)}
+.pk-split h3{font:500 .7rem var(--f-mono);color:var(--mute);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.6rem}
+.tree{font:400 .78rem/1.7 var(--f-mono);list-style:none;padding:0}
+.tree li b{color:var(--blue);font-weight:500}
+.tree li.ind{padding-left:1.1rem;color:var(--mute)}
+pre.hex{font:400 .76rem/1.6 var(--f-mono);color:#9fd0ff;overflow-x:auto;white-space:pre}
+.stream{display:none;padding:16px;font:400 .84rem/1.6 var(--f-mono);white-space:pre-wrap;word-break:break-word;min-height:200px}
+.stream .c{color:var(--red)}.stream .sv{color:var(--blue)}
+.ws.follow .pk-wrap,.ws.follow .pk-split{display:none}
+.ws.follow .stream{display:block}
+.stream-key{display:none;padding:0 16px 14px;font:400 .76rem var(--f-mono);color:var(--mute)}
+.ws.follow .stream-key{display:block}
+
+/* password lab */
+.pw{display:grid;grid-template-columns:1fr 1.15fr;gap:16px;margin-top:2rem}
+.pw .card{padding:20px;min-width:0}
+.pw h3{font:700 1rem var(--f-display);margin-bottom:.8rem}
+.field{width:100%;background:#0a1028;border:1px solid var(--line);border-radius:8px;color:var(--ink);font:500 1.05rem var(--f-mono);padding:12px 14px}
+.field:focus{outline:none;border-color:var(--amber)}
+.meter{height:10px;border-radius:5px;background:#0a1028;margin:16px 0 6px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:5px;transition:width .3s,background .3s}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font:400 .8rem var(--f-mono);margin-top:12px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.verdict{font:700 1.15rem var(--f-display);margin-top:14px;line-height:1.25}
+table.jt{width:100%;border-collapse:collapse;font:400 .78rem var(--f-mono);margin:6px 0 12px}
+table.jt th{text-align:left;color:var(--mute);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line)}
+table.jt td{padding:7px 8px;border-bottom:1px solid #151d3a;word-break:break-all}
+table.jt td.h{color:var(--mute);max-width:150px}
+table.jt .ok{color:var(--red);font-weight:700}
+table.jt .no{color:var(--blue)}
+.jbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.jbar button{padding:7px 16px;border-color:var(--red);color:#ffb3aa;font:500 .8rem var(--f-mono)}
+.jbar span{font:400 .78rem var(--f-mono);color:var(--mute)}
+#jlog{font:400 .76rem/1.5 var(--f-mono);color:var(--mute);min-height:40px;margin-top:10px;word-break:break-word}
+
 @media (max-width:900px){
-  .soc,.duel,.two{grid-template-columns:1fr}
+  .soc,.duel,.two,.pw,.pk-split{grid-template-columns:1fr}
+  .pk-split>div+div{border-left:0;border-top:1px solid var(--line)}
   .chain{grid-template-columns:repeat(2,1fr)}
   section{padding-top:72px}
 }
 @media (max-width:520px){
   .log li{grid-template-columns:54px 52px 1fr;font-size:.72rem;gap:6px}
   .counts b{font-size:1.2rem}
-  nav ul{display:none}
+  nav .wrap{height:auto;flex-direction:column;align-items:flex-start;gap:0;padding-top:6px}
+  nav ul{width:100%}
+  .topo{overflow-x:auto}
+  #topo{min-width:640px}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;scroll-behavior:auto!important}
@@ -187,14 +257,18 @@ footer{padding:56px 0 64px;text-align:center;font:400 .78rem var(--f-mono);color
 </head>
 <body>
 
+<div id="prog" aria-hidden="true"></div>
+<div id="toast" role="status"></div>
 <nav aria-label="Principal">
   <div class="wrap">
     <a class="logo" href="#top"><b></b>cyber_lab</a>
     <ul>
       <li><a class="l" href="#soc">SOC</a></li>
+      <li><a class="l" href="#captura">Captura</a></li>
       <li><a class="l" href="#cadena">Cadena</a></li>
       <li><a class="l" href="#tools">Herramientas</a></li>
       <li><a class="l" href="#lab">Laboratorio</a></li>
+      <li><a class="l" href="#hashes">Hashes</a></li>
       <li><a class="l" href="#terminal">Terminal</a></li>
       <li><a class="l" href="#objetivo">Objetivo</a></li>
     </ul>
@@ -245,9 +319,32 @@ footer{padding:56px 0 64px;text-align:center;font:400 .78rem var(--f-mono);color
   </div>
 </section>
 
+<section id="captura">
+  <div class="wrap">
+    <div class="eyebrow"><i></i>02 · Análisis de tráfico</div>
+    <h2>Un backdoor visto paquete a paquete</h2>
+    <p class="lead">Captura reconstruida del exploit de vsftpd 2.3.4 contra Metasploitable2. Un nombre de usuario con <span class="mono">:)</span> abre una shell de root en el puerto 6200. Pulsa un paquete para ver sus capas.</p>
+    <div class="card ws" id="ws">
+      <div class="ws-bar">
+        <label for="flt">Filtro</label>
+        <input id="flt" type="text" placeholder="ftp, tcp.port==6200, syn…" spellcheck="false" autocomplete="off">
+        <div class="tabs" role="group" aria-label="Vista">
+          <button type="button" data-v="list" aria-pressed="true">Paquetes</button>
+          <button type="button" data-v="stream" aria-pressed="false">Seguir flujo TCP :6200</button>
+        </div>
+      </div>
+      <div class="pk-wrap"><table class="pk"><thead><tr><th>No.</th><th>Tiempo</th><th>Origen</th><th>Destino</th><th>Protocolo</th><th>Long.</th><th>Info</th></tr></thead><tbody id="pk"></tbody></table></div>
+      <div class="pk-split"><div><h3>Capas del paquete</h3><ul class="tree" id="tree"></ul></div><div><h3>Bytes de la aplicación</h3><pre class="hex" id="hex"></pre></div></div>
+      <div class="stream-key"><span class="red">rojo</span> = Kali → servidor · <span class="blue">azul</span> = servidor → Kali</div>
+      <div class="stream" id="stream"></div>
+    </div>
+    <p class="note">Captura generada a mano a partir del comportamiento conocido del exploit, para practicar el análisis.</p>
+  </div>
+</section>
+
 <section id="cadena">
   <div class="wrap">
-    <div class="eyebrow"><i></i>02 · Cadena de ataque</div>
+    <div class="eyebrow"><i></i>03 · Cadena de ataque</div>
     <h2>Siete pasos, dos puntos de vista</h2>
     <p class="lead">Elige una fase. A la izquierda, qué hago yo como atacante. A la derecha, dónde debería saltar una alerta.</p>
     <div class="chain" id="chain" role="group" aria-label="Fases de la cadena de ataque"></div>
@@ -260,7 +357,7 @@ footer{padding:56px 0 64px;text-align:center;font:400 .78rem var(--f-mono);color
 
 <section id="tools">
   <div class="wrap">
-    <div class="eyebrow"><i></i>03 · Arsenal</div>
+    <div class="eyebrow"><i></i>04 · Arsenal</div>
     <h2>Quince herramientas, un mismo objetivo</h2>
     <p class="lead">Todo lo que he practicado, con la línea de comando típica de cada una.</p>
     <div class="filters" role="group" aria-label="Filtrar por equipo">
@@ -274,7 +371,7 @@ footer{padding:56px 0 64px;text-align:center;font:400 .78rem var(--f-mono);color
 
 <section id="lab">
   <div class="wrap">
-    <div class="eyebrow"><i></i>04 · Entorno</div>
+    <div class="eyebrow"><i></i>05 · Entorno</div>
     <h2>Un laboratorio que cabe en un portátil</h2>
     <p class="lead">VirtualBox y Docker sobre Kali Linux. El tráfico rojo va del atacante a los objetivos. El azul viaja del sensor al SIEM.</p>
     <div class="card topo">
@@ -297,9 +394,33 @@ footer{padding:56px 0 64px;text-align:center;font:400 .78rem var(--f-mono);color
   </div>
 </section>
 
+<section id="hashes">
+  <div class="wrap">
+    <div class="eyebrow"><i></i>06 · Contraseñas</div>
+    <h2>Cuánto aguanta una contraseña</h2>
+    <p class="lead">A la izquierda, escribe una y mira su hash SHA-256 y el tiempo que tardaría un ataque por fuerza bruta. A la derecha, lanza un ataque de diccionario real contra cinco cuentas. Todo se calcula en tu navegador y nada sale de él.</p>
+    <div class="pw">
+      <div class="card">
+        <h3>Medidor</h3>
+        <label for="pwin" class="mono" style="font-size:.76rem;color:var(--mute)">Prueba una contraseña inventada, no una tuya real</label>
+        <input id="pwin" class="field" type="text" value="msfadmin" spellcheck="false" autocomplete="off" style="margin-top:6px">
+        <div class="meter"><i id="pwbar"></i></div>
+        <div class="verdict" id="pwverdict"></div>
+        <dl class="kv" id="pwkv"></dl>
+      </div>
+      <div class="card">
+        <h3>Ataque de diccionario</h3>
+        <table class="jt"><thead><tr><th>Cuenta</th><th>Hash SHA-256</th><th>Resultado</th></tr></thead><tbody id="jtab"></tbody></table>
+        <div class="jbar"><button type="button" id="jrun">Lanzar john</button><span id="jstat">Lista de palabras: 64 candidatas</span></div>
+        <div id="jlog" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="terminal">
   <div class="wrap">
-    <div class="eyebrow"><i></i>05 · Pruébalo</div>
+    <div class="eyebrow"><i></i>07 · Pruébalo</div>
     <h2>Terminal del laboratorio</h2>
     <p class="lead">Una consola de mentira con respuestas de verdad sobre mi trabajo. Escribe <span class="mono" style="color:var(--amber)">help</span> o pulsa un atajo.</p>
     <div class="terminal">
@@ -316,7 +437,7 @@ footer{padding:56px 0 64px;text-align:center;font:400 .78rem var(--f-mono);color
 
 <section id="objetivo">
   <div class="wrap">
-    <div class="eyebrow"><i></i>06 · Hoja de ruta</div>
+    <div class="eyebrow"><i></i>08 · Hoja de ruta</div>
     <h2>Lo conseguido y lo que viene</h2>
     <div class="two">
       <div class="card cert">
@@ -490,6 +611,14 @@ function select(id){
   for(var i=0;i<events.length;i++)if(events[i].id===+id){selected=events[i];break}
   renderLog();renderDetail();
 }
+function toast(html){var t=$("#toast");t.innerHTML=html;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove("on")},4200)}
+function inject(idx){
+  var r=RULES[idx],e={id:++seq,r:r,t:clock(new Date()),tx:1000+Math.floor(Math.random()*8999)};
+  events.unshift(e);if(events.length>40)events.pop();
+  counts[r.s]++;buckets[buckets.length-1]++;selected=e;
+  renderCounts();renderLog(e.id);renderDetail();renderSpark();
+  toast('Alerta nueva en el SOC: <b>'+r.n+'</b> · <a href="#soc">verla</a>');
+}
 logEl.addEventListener("click",function(ev){var li=ev.target.closest("li");if(li)select(li.dataset.id)});
 logEl.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){var li=ev.target.closest("li");if(li){ev.preventDefault();select(li.dataset.id);var n=logEl.querySelector('[data-id="'+li.dataset.id+'"]');if(n)n.focus()}}});
 $("#pause").addEventListener("click",function(){paused=!paused;this.textContent=paused?"Reanudar":"Pausar";this.setAttribute("aria-pressed",paused)});
@@ -614,20 +743,21 @@ document.querySelector(".filters").addEventListener("click",function(e){
    "6667/tcp open  irc         UnrealIRCd",
    "Service Info: OSs: Unix, Linux","Nmap done: 1 IP address (1 host up) scanned in 11.82 seconds"];
   var C={
-   help:function(){return["Comandos: help, whoami, tools, certs, goal, lab, nmap &lt;ip&gt;, hydra, splunk, clear","Pista: prueba <span class=o>nmap 192.168.56.101</span>"]},
+   help:function(){return["Comandos: help, whoami, tools, certs, goal, lab, nmap &lt;ip&gt;, hydra, john, splunk, clear","Pista: <span class=o>nmap</span> y <span class=o>hydra</span> disparan alertas reales en el panel SOC de arriba."]},
    whoami:function(){return["Miguel Martín · aspirante a analista SOC · Granada","Lo que sé: atacar en laboratorio para defender mejor."]},
    tools:function(){return["Blue: Splunk, Wireshark, Suricata, OWASP ZAP","Red:  Kali, Metasploit, Nmap, Burp, SQLmap, Hydra, Medusa, John, Aircrack-ng, Netcat, Nikto, SET"]},
    certs:function(){return["[x] Cisco Introduction to Cybersecurity","[~] CompTIA Security+ (en progreso)"]},
    goal:function(){return["SOC Analyst nivel 1 · Granada, España"]},
    lab:function(){return["Kali Linux (VirtualBox + Docker)","Objetivos: Metasploitable2, DVWA","Defensa: Splunk + Suricata + Wireshark"]},
    splunk:function(){return["index=ids alert.severity&lt;=2 | stats count by signature, src_ip | sort -count","0 resultados en tu navegador. 9 reglas simuladas arriba, en la sección SOC."]},
-   hydra:function(){return["Hydra v9.5 starting at "+new Date().toISOString().slice(0,19).replace("T"," "),"[DATA] attacking ssh://192.168.56.101:22/","[22][ssh] host: 192.168.56.101   login: msfadmin   password: msfadmin","1 of 1 target successfully completed, 1 valid password found","<span class=d>(Credenciales por defecto de Metasploitable2, mi máquina de prácticas.)</span>"]},
+   hydra:function(){inject(1);return["Hydra v9.5 starting at "+new Date().toISOString().slice(0,19).replace("T"," "),"[DATA] attacking ssh://192.168.56.101:22/","[22][ssh] host: 192.168.56.101   login: msfadmin   password: msfadmin","1 of 1 target successfully completed, 1 valid password found","<span class=d>(Credenciales por defecto de Metasploitable2, mi máquina de prácticas.)</span>"]},
    nmap:function(a){
      if(!a)return["Uso: nmap &lt;ip&gt;"];
      if(a.indexOf("192.168.56.")!==0)return["<span class=e>Solo escaneo mi laboratorio (192.168.56.0/24). Objetivo ajeno rechazado.</span>"];
-     return NMAP;
+     inject(0);return NMAP;
    },
    sudo:function(){return["<span class=e>miguel no está en el archivo sudoers. Este incidente será reportado.</span>"]},
+   john:function(){return["Usa la sección Contraseñas: <span class=o>#hashes</span>. Allí lanzo john de verdad contra cinco cuentas."]},
    ls:function(){return["metasploit/  nmap-scans/  splunk-dashboards/  suricata-rules/  wireshark-captures/  README.md"]}
   };
   function run(line){
@@ -640,7 +770,7 @@ document.querySelector(".filters").addEventListener("click",function(e){
       var res=C[cmd](p[1]);
       if(cmd==="nmap"&&p[1]&&p[1].indexOf("192.168.56.")===0&&!RM){
         res.forEach(function(l,i){setTimeout(function(){print(esc(l))},i*90)});
-      }else res.forEach(function(l){print(cmd==="help"||cmd==="hydra"||cmd==="splunk"||cmd==="sudo"||/&lt;|<span/.test(l)?l:esc(l))});
+      }else res.forEach(function(l){print(cmd==="help"||cmd==="hydra"||cmd==="splunk"||cmd==="sudo"||cmd==="john"||/&lt;|<span/.test(l)?l:esc(l))});
     }else print("<span class=e>"+esc(cmd)+": comando no encontrado.</span> Escribe <span class=o>help</span>.");
   }
   $("#form").addEventListener("submit",function(e){e.preventDefault();run(inp.value);inp.value=""});
@@ -652,6 +782,164 @@ document.querySelector(".filters").addEventListener("click",function(e){
   $("#quick").addEventListener("click",function(e){var b=e.target.closest("button");if(b)run(b.dataset.c)});
   print("Kali GNU/Linux Rolling · lab host-only 192.168.56.0/24","d");
   run("whoami");run("help");
+})();
+
+/* ---------- Packet capture ---------- */
+(function(){
+  var K="192.168.56.10",S="192.168.56.101";
+  var P=[
+   [0,K,S,"TCP",74,"52814 → 21 [SYN] Seq=0 Win=64240 Len=0","SYN",52814,21,"",0],
+   [0.000312,S,K,"TCP",74,"21 → 52814 [SYN, ACK] Seq=0 Ack=1 Win=5792","SYN, ACK",21,52814,"",1],
+   [0.000340,K,S,"TCP",66,"52814 → 21 [ACK] Seq=1 Ack=1 Win=64256 Len=0","ACK",52814,21,"",0],
+   [0.012804,S,K,"FTP",86,"Response: 220 (vsFTPd 2.3.4)","PSH, ACK",21,52814,"220 (vsFTPd 2.3.4)\r\n",1],
+   [0.311920,K,S,"FTP",80,"Request: USER hacker:)","PSH, ACK",52814,21,"USER hacker:)\r\n",0],
+   [0.312406,S,K,"FTP",100,"Response: 331 Please specify the password.","PSH, ACK",21,52814,"331 Please specify the password.\r\n",1],
+   [0.520771,K,S,"FTP",76,"Request: PASS x","PSH, ACK",52814,21,"PASS x\r\n",0],
+   [1.021553,K,S,"TCP",74,"49122 → 6200 [SYN] Seq=0 Win=64240 Len=0","SYN",49122,6200,"",0],
+   [1.021880,S,K,"TCP",74,"6200 → 49122 [SYN, ACK] Seq=0 Ack=1 Win=5792","SYN, ACK",6200,49122,"",1],
+   [1.021911,K,S,"TCP",66,"49122 → 6200 [ACK] Seq=1 Ack=1 Win=64256 Len=0","ACK",49122,6200,"",0],
+   [1.840220,K,S,"TCP",69,"49122 → 6200 [PSH, ACK] Seq=1 Ack=1 Len=3","PSH, ACK",49122,6200,"id\n",0],
+   [1.841003,S,K,"TCP",110,"6200 → 49122 [PSH, ACK] Seq=1 Ack=4 Len=24","PSH, ACK",6200,49122,"uid=0(root) gid=0(root)\n",1],
+   [3.402117,K,S,"TCP",74,"49122 → 6200 [PSH, ACK] Seq=4 Ack=25 Len=9","PSH, ACK",49122,6200,"uname -a\n",0],
+   [3.402960,S,K,"TCP",133,"6200 → 49122 [PSH, ACK] Seq=25 Ack=13 Len=53","PSH, ACK",6200,49122,"Linux metasploitable 2.6.24-16-server i686 GNU/Linux\n",1]
+  ];
+  var tb=$("#pk"),tree=$("#tree"),hex=$("#hex"),ws=$("#ws"),cur=0;
+  function cls(p){return p[3]==="FTP"?"ftp":(p[7]===6200||p[8]===6200)&&p[9]?"sh":p[6].indexOf("SYN")===0?"syn":""}
+  P.forEach(function(p){if(p[9])p[4]=66+p[9].length});
+  tb.innerHTML=P.map(function(p,i){return'<tr tabindex="0" data-i="'+i+'" class="'+cls(p)+'"><td>'+(i+1)+'</td><td>'+p[0].toFixed(6)+'</td><td>'+p[1]+'</td><td>'+p[2]+'</td><td>'+p[3]+'</td><td>'+p[4]+'</td><td class="info">'+p[5].replace(/</g,"&lt;")+'</td></tr>'}).join("");
+  function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+  function mac(ip){return ip===K?"08:00:27:a1:10:10":"08:00:27:5e:01:01"}
+  function show(i){
+    cur=i;var p=P[i];
+    [].forEach.call(tb.children,function(r,k){r.classList.toggle("sel",k===i)});
+    var t='<li><b>Frame '+(i+1)+':</b> '+p[4]+' bytes en el cable</li>'+
+     '<li><b>Ethernet II</b></li><li class="ind">Origen '+mac(p[1])+' → Destino '+mac(p[2])+'</li>'+
+     '<li><b>IPv4</b></li><li class="ind">'+p[1]+' → '+p[2]+' · TTL 64 · Protocolo TCP</li>'+
+     '<li><b>TCP</b></li><li class="ind">Puerto '+p[7]+' → '+p[8]+' · Flags ['+p[6]+']</li>';
+    if(p[9]){t+='<li><b>'+(p[3]==="FTP"?"File Transfer Protocol":"Datos")+'</b></li><li class="ind">'+esc(p[9].replace(/\r?\n/g,"\\n"))+'</li>'}
+    tree.innerHTML=t;
+    if(!p[9]){hex.textContent="Sin datos de aplicación en este segmento.";return}
+    var b=[],k;for(k=0;k<p[9].length;k++)b.push(p[9].charCodeAt(k)),h="";
+    var h="";
+    for(var o=0;o<b.length;o+=16){
+      var ch=b.slice(o,o+16);
+      h+=("0000"+o.toString(16)).slice(-4)+"  "+ch.map(function(v){return("0"+v.toString(16)).slice(-2)}).join(" ").padEnd(47)+"  "+ch.map(function(v){return v>=32&&v<127?String.fromCharCode(v):"."}).join("")+"\n";
+    }
+    hex.textContent=h;
+  }
+  tb.addEventListener("click",function(e){var r=e.target.closest("tr");if(r)show(+r.dataset.i)});
+  tb.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){var r=e.target.closest("tr");if(r){e.preventDefault();show(+r.dataset.i)}}});
+  $("#flt").addEventListener("input",function(){
+    var f=this.value.trim().toLowerCase(),m=f.match(/^tcp\.port\s*==\s*(\d+)$/);
+    [].forEach.call(tb.children,function(r,i){
+      var p=P[i],ok=!f;
+      if(f){ok=m?(p[7]==+m[1]||p[8]==+m[1]):(p[3]+" "+p[5]+" "+p[1]+" "+p[2]+" "+p[6]).toLowerCase().indexOf(f)>-1}
+      r.hidden=!ok;
+    });
+  });
+  var st="";
+  P.forEach(function(p){if((p[7]===6200||p[8]===6200)&&p[9])st+='<span class="'+(p[1]===K?"c":"sv")+'">'+esc(p[9])+'</span>'});
+  $("#stream").innerHTML='<span class="d" style="color:var(--mute)">Follow TCP Stream · 192.168.56.10:49122 ↔ 192.168.56.101:6200\n\n</span>'+st+'<span style="color:var(--mute)">\nLa shell responde como root sin haber pedido ninguna contraseña.</span>';
+  document.querySelector(".tabs").addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    [].forEach.call(this.children,function(x){x.setAttribute("aria-pressed",x===b)});
+    ws.classList.toggle("follow",b.dataset.v==="stream");
+  });
+  show(4);
+})();
+
+/* ---------- Password lab ---------- */
+function sha256(ascii){
+  var rr=function(v,a){return(v>>>a)|(v<<(32-a))},mp=Math.pow,mw=mp(2,32),res="",words=[],bl;
+  var utf=unescape(encodeURIComponent(ascii));bl=utf.length*8;
+  var hash=[],k=[],pc=0,comp={},i,j,cand;
+  for(cand=2;pc<64;cand++){if(!comp[cand]){for(i=0;i<313;i+=cand)comp[i]=cand;hash[pc]=(mp(cand,.5)*mw)|0;k[pc++]=(mp(cand,1/3)*mw)|0}}
+  utf+="\x80";while(utf.length%64-56)utf+="\x00";
+  for(i=0;i<utf.length;i++){j=utf.charCodeAt(i);words[i>>2]|=j<<((3-i)%4)*8}
+  words[words.length]=(bl/mw)|0;words[words.length]=bl;
+  for(j=0;j<words.length;){
+    var w=words.slice(j,j+=16),old=hash;hash=hash.slice(0,8);
+    for(i=0;i<64;i++){
+      var w15=w[i-15],w2=w[i-2],a=hash[0],e=hash[4];
+      var t1=hash[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&hash[5])^((~e)&hash[6]))+k[i]+(w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10))|0));
+      var t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+      hash=[(t1+t2)|0].concat(hash);hash[4]=(hash[4]+t1)|0;
+    }
+    for(i=0;i<8;i++)hash[i]=(hash[i]+old[i])|0;
+  }
+  for(i=0;i<8;i++)for(j=3;j+1;j--){var b=(hash[i]>>(j*8))&255;res+=((b<16)?0:"")+b.toString(16)}
+  return res;
+}
+(function(){
+  var WORDS=("123456 password 12345678 qwerty 123456789 12345 1234 111111 1234567 dragon 123123 baseball abc123 football monkey letmein 696969 shadow master 666666 qwertyuiop 123321 mustang 1234567890 michael 654321 superman 1qaz2wsx 7777777 121212 000000 qazwsx 123qwe killer trustno1 jordan jennifer zxcvbnm asdfgh hunter buster soccer harley batman andrew tigger sunshine iloveyou 2000 charlie robert thomas hockey ranger daniel starwars klaster 112233 george computer michelle jessica pepper 1111 zxcvbn 555555 11111111 131313 freedom 777777 pass maggie 159753 aaaaaa ginger princess joshua cheese amanda summer love ashley 6969 nicole chelsea biteme matthew access yankees 987654321 dallas austin thunder taylor matrix msfadmin user postgres service root toor admin metasploit").split(" ");
+  var USERS=[["msfadmin","msfadmin"],["user","user"],["postgres","postgres"],["service","service"],["admin","Xk9#vT2$mQ!7zL"]];
+  var targets={};
+  var tb=$("#jtab");
+  tb.innerHTML=USERS.map(function(u,i){var h=sha256(u[1]);targets[h]=i;return'<tr id="ju'+i+'"><td>'+u[0]+'</td><td class="h" title="'+h+'">'+h.slice(0,14)+'…</td><td class="no" id="jr'+i+'">pendiente</td></tr>'}).join("");
+  $("#jstat").textContent="Lista de palabras: "+WORDS.length+" candidatas";
+  var running=false;
+  function finish(found,tries,t0){
+    running=false;$("#jrun").disabled=false;$("#jrun").textContent="Repetir";
+    $("#jlog").innerHTML="Fin. <b style='color:var(--red)'>"+found+" de "+USERS.length+"</b> contraseñas recuperadas con "+tries+" intentos en "+Math.max(1,Math.round(performance.now()-t0))+" ms. La cuenta <b class='blue'>admin</b> resistió: no aparece en ninguna lista de palabras.";
+    $("#jstat").textContent="Completado";
+    USERS.forEach(function(u,i){var r=$("#jr"+i);if(r.textContent==="pendiente"){r.textContent="resiste";r.className="no"}});
+  }
+  $("#jrun").addEventListener("click",function(){
+    if(running)return;running=true;this.disabled=true;
+    USERS.forEach(function(u,i){var r=$("#jr"+i);r.textContent="pendiente";r.className="no"});
+    var idx=0,found=0,t0=performance.now();
+    function step(){
+      var n=RM?WORDS.length:2;
+      for(var q=0;q<n&&idx<WORDS.length;q++,idx++){
+        var w=WORDS[idx],h=sha256(w);
+        if(targets.hasOwnProperty(h)){var r=$("#jr"+targets[h]);r.textContent=w;r.className="ok";found++}
+      }
+      $("#jlog").textContent="probando: "+(WORDS[idx-1]||"")+"…";
+      $("#jstat").textContent=idx+" / "+WORDS.length+" candidatas";
+      if(idx<WORDS.length)setTimeout(step,RM?0:70);else finish(found,idx,t0);
+    }
+    step();
+  });
+
+  /* meter */
+  var inp=$("#pwin"),bar=$("#pwbar"),ver=$("#pwverdict"),kv=$("#pwkv");
+  function human(sec){
+    if(sec<1)return"menos de un segundo";
+    var u=[["segundos",60],["minutos",60],["horas",24],["días",365],["años",1e3],["milenios",1e6]],v=sec,name="segundos",i;
+    if(v<60)return Math.round(v)+" segundos";
+    v/=60;name="minutos";if(v<60)return Math.round(v)+" minutos";
+    v/=60;name="horas";if(v<24)return Math.round(v)+" horas";
+    v/=24;if(v<365)return Math.round(v)+" días";
+    v/=365;if(v>1.4e10)return"más que la edad del universo";
+    if(v<1000)return Math.round(v)+" años";
+    if(v<1e6)return Math.round(v/1000)+" milenios";
+    return v.toExponential(1).replace("e+"," × 10^")+" años";
+  }
+  function upd(){
+    var p=inp.value,n=p.length;
+    if(!n){bar.style.width="0";ver.textContent="Escribe algo.";kv.innerHTML="";return}
+    var pool=0;if(/[a-z]/.test(p))pool+=26;if(/[A-Z]/.test(p))pool+=26;if(/[0-9]/.test(p))pool+=10;if(/[^a-zA-Z0-9]/.test(p))pool+=33;
+    var bits=n*Math.log(pool)/Math.LN2,inDict=WORDS.indexOf(p.toLowerCase())>-1;
+    var secs=Math.pow(2,bits)/2/1e10,col,txt;
+    if(inDict){bits=Math.min(bits,3);secs=0}
+    if(inDict||bits<40){col="var(--red)";txt=inDict?"Cae en el diccionario al instante":"Débil"}
+    else if(bits<60){col="var(--amber)";txt="Aceptable, pero mejorable"}
+    else{col="var(--blue)";txt="Fuerte"}
+    bar.style.width=Math.min(100,bits/90*100)+"%";bar.style.background=col;ver.style.color=col;ver.textContent=txt;
+    kv.innerHTML='<dt>Longitud</dt><dd>'+n+' caracteres</dd><dt>Alfabeto</dt><dd>'+pool+' símbolos posibles</dd><dt>Entropía</dt><dd>'+(inDict?"≈ 0 bits (está en la lista)":bits.toFixed(1)+" bits")+'</dd><dt>Fuerza bruta</dt><dd>'+human(secs)+' a 10.000 millones de intentos por segundo</dd><dt>SHA-256</dt><dd>'+sha256(p)+'</dd>';
+  }
+  inp.addEventListener("input",upd);upd();
+})();
+
+/* ---------- Progress + nav ---------- */
+(function(){
+  var pr=$("#prog"),links=[].slice.call(document.querySelectorAll("nav a.l"));
+  function onScroll(){var h=document.documentElement;pr.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+"%"}
+  window.addEventListener("scroll",onScroll,{passive:true});onScroll();
+  if("IntersectionObserver" in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)links.forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#"+e.target.id)})})},{rootMargin:"-45% 0px -50% 0px"});
+    document.querySelectorAll("main section").forEach(function(s){io.observe(s)});
+  }
 })();
 
 })();
