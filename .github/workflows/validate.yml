@@ -1,0 +1,37 @@
+name: Validar boletín
+
+on:
+  push:
+  pull_request:
+
+# Permisos mínimos: solo lectura del contenido del repositorio.
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Dependabot (github-actions) mantiene estas versiones al día.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validar editions.json
+        run: node tools/validate.js
+
+      - name: Regenerar feed.xml, sitemap.xml y robots.txt
+        run: node tools/build-feed.js
+
+      - name: Comprobar que los archivos generados están al día
+        run: |
+          if [ -n "$(git status --porcelain -- feed.xml sitemap.xml robots.txt)" ]; then
+            echo "::error::feed.xml, sitemap.xml o robots.txt no están actualizados. Ejecuta 'node tools/build-feed.js' y haz commit."
+            git --no-pager diff -- feed.xml sitemap.xml robots.txt
+            exit 1
+          fi

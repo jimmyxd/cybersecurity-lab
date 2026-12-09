@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Parte Azul y Rojo</title>
+    <link>https://jimmyxd.github.io/cybersecurity-lab/</link>
+    <description>Boletín diario de ciberseguridad en español: primero la defensa (equipo azul) y después el ataque (equipo rojo), con fuentes enlazadas.</description>
+    <language>es</language>
+    <atom:link href="https://jimmyxd.github.io/cybersecurity-lab/feed.xml" rel="self" type="application/rss+xml"/>
+    <lastBuildDate>Wed, 09 Dec 2026 07:00:00 +0000</lastBuildDate>
+    <ttl>1440</ttl>
+    <item>
+      <title>#1 · Exchange sin parche y un exploit público para IIS</title>
+      <link>https://jimmyxd.github.io/cybersecurity-lab/#ed-1</link>
+      <guid isPermaLink="true">https://jimmyxd.github.io/cybersecurity-lab/#ed-1</guid>
+      <pubDate>Wed, 09 Dec 2026 07:00:00 +0000</pubDate>
+      <description>&lt;ul&gt;&lt;li&gt;Exchange tiene un fallo grave que ya se está explotando y aún no tiene parche definitivo. Microsoft ofrece una mitigación de emergencia.&lt;/li&gt;&lt;li&gt;Hay exploit público para NemesIIS, un fallo de IIS y ASP.NET que se puede lanzar sin iniciar sesión. Las fuentes discrepan sobre si ya se explota.&lt;/li&gt;&lt;li&gt;En el lado rojo: falsas actualizaciones de Chrome en webs hackeadas, exploits públicos y grupos de ransomware que presumen de grandes víctimas.&lt;/li&gt;&lt;/ul&gt;</description>
+    </item>
+  </channel>
+</rss>

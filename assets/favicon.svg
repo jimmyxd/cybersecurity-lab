@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Parte Azul y Rojo">
+  <rect width="64" height="64" rx="14" fill="#070b18"/>
+  <path d="M32 9 12 17v14c0 13 8.5 21.5 20 25 11.5-3.5 20-12 20-25V17z" fill="none" stroke="#f0f4ff" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M32 14.5 16 21v10c0 10.5 6.5 17.5 16 20.5z" fill="#56a8ff"/>
+  <path d="M32 14.5 48 21v10c0 10.5-6.5 17.5-16 20.5z" fill="#ff7366"/>
+</svg>

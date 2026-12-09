@@ -1,0 +1,7 @@
+# Política de divulgación de vulnerabilidades de "Parte Azul y Rojo".
+# Más detalle en https://github.com/jimmyxd/cybersecurity-lab/blob/main/SECURITY.md
+Contact: https://github.com/jimmyxd/cybersecurity-lab/security/advisories/new
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: es, en
+Canonical: https://jimmyxd.github.io/cybersecurity-lab/.well-known/security.txt
+Policy: https://github.com/jimmyxd/cybersecurity-lab/blob/main/SECURITY.md
