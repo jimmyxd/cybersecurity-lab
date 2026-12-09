@@ -1,0 +1,296 @@
+{
+ "schema": 1,
+ "editions": [
+  {
+   "n": 1,
+   "date": "2026-12-09",
+   "title": "Exchange sin parche y un exploit público para IIS",
+   "brief": [
+    "Exchange tiene un fallo grave que ya se está explotando y aún no tiene parche definitivo. Microsoft ofrece una mitigación de emergencia.",
+    "Hay exploit público para NemesIIS, un fallo de IIS y ASP.NET que se puede lanzar sin iniciar sesión. Las fuentes discrepan sobre si ya se explota.",
+    "En el lado rojo: falsas actualizaciones de Chrome en webs hackeadas, exploits públicos y grupos de ransomware que presumen de grandes víctimas."
+   ],
+   "blue": [
+    {
+     "tag": "Crítico",
+     "cls": "crit",
+     "title": "Exchange: fallo explotado y sin parche definitivo",
+     "plain": "Si tu empresa tiene su propio servidor de correo Exchange, un atacante podría aprovechar la web de correo (OWA) con un mensaje preparado.",
+     "body": "CVE-2026-145693 (CVSS 9,3) afecta a Outlook Web Access en Exchange instalado en servidores propios. A 7 de diciembre no había parche permanente. Microsoft recomienda su mitigación de emergencia, la misma que usó para CVE-2026-42897: en Exchange SE la aplica sola el servicio EEMS, y quien no pueda usarlo tiene la herramienta EOMT. Exchange Online no está afectado. CISA lo añadió a su catálogo KEV el 8 de diciembre, con plazo hasta el 10 para las agencias federales.",
+     "todo": "Comprueba hoy que la mitigación está activa, en lugar de suponer que sigue puesta. Exchange 2016 y 2019 figuran como vulnerables y sin soporte general desde octubre de 2025.",
+     "note": "Un texto de las fuentes cita un identificador de CVE distinto en una frase de verificación, y hay desacuerdo sobre si Exchange 2016 y 2019 se pueden mitigar. Lee el aviso oficial de Microsoft (MSRC) antes de aplicar nada.",
+     "src": [
+      [
+       "Help Net Security",
+       "https://www.helpnetsecurity.com/2026/12/07/exchange-server-zero-day-cve-2026-145693-exploited/"
+      ],
+      [
+       "BleepingComputer",
+       "https://www.bleepingcomputer.com/news/security/microsoft-warns-of-exchange-server-zero-day-exploited-in-attacks/"
+      ],
+      [
+       "Petri",
+       "https://petri.com/exchange-server-zero-day-owa-sessions/"
+      ],
+      [
+       "BleepingComputer (CISA)",
+       "https://bleepingcomputer.com/news/security/cisa-orders-feds-to-mitigate-exploited-exchange-flaw-by-thursday"
+      ]
+     ],
+     "who": "Administradores de Exchange y equipos de TI",
+     "why": "Es un fallo ya explotado y sin parche definitivo: la mitigación decide si estás protegido hoy."
+    },
+    {
+     "tag": "Crítico",
+     "cls": "crit",
+     "title": "NemesIIS: exploit público para IIS y ASP.NET",
+     "plain": "Un servidor web de Windows (IIS) podría ser atacado con una sola petición, sin necesidad de contraseña.",
+     "body": "CVE-2026-142748 permite ejecutar código de forma remota con una única petición HTTP sin autenticar, y ya circula una prueba de concepto básica. Microsoft publicó el parche el 8 de diciembre. El día 9, watchTowr dijo ver intentos de explotación. Sin embargo, el aviso de Microsoft lo marca como no explotado y no figura en el catálogo KEV de CISA a esa fecha.",
+     "todo": "Aplica la actualización de diciembre en los servidores IIS, empezando por los que dan servicio en internet.",
+     "note": "Las fuentes se contradicen sobre si hay explotación real. Trátalo como urgente igualmente: el exploit es público y no pide cuenta.",
+     "src": [
+      [
+       "Tenable",
+       "https://www.tenable.com/blog/cve-2026-142748-nemesiis-faq-remote-code-execution-in-microsoft-iis-asp-net-framework"
+      ],
+      [
+       "BleepingComputer",
+       "https://www.bleepingcomputer.com/news/security/nemesiis-flaw-exposes-microsoft-iis-servers-to-zero-click-attacks/"
+      ],
+      [
+       "SOCRadar",
+       "https://socradar.io/blog/nemesiis-iis-aspnet-rce-cve-2026-142748-patched/"
+      ]
+     ],
+     "who": "Quien gestione servidores web con IIS",
+     "why": "Con exploit público y sin necesidad de cuenta, el margen para parchear se reduce a horas."
+    },
+    {
+     "tag": "Detección",
+     "cls": "warn",
+     "title": "Phishing de códigos de dispositivo: cómo cazarlo",
+     "plain": "Te engañan para que escribas un código en una web real de Microsoft. Con eso el atacante entra sin conocer tu contraseña.",
+     "body": "Huntress contó en noviembre 468 dispositivos Windows falsos registrados con 326 identidades en 305 organizaciones de Entra ID. Cambiar la contraseña no expulsa al atacante: hay que borrar el dispositivo. Los falsos llevan un nombre con prefijo MH- seguido de 16 caracteres hexadecimales, y todos declaran la compilación 10.0.19041.928, la que usa por defecto la herramienta de código abierto ROADtools.",
+     "todo": "Con licencia Entra ID P1 o superior, bloquea el flujo de código de dispositivo con Acceso Condicional donde no haga falta, probándolo antes en modo solo informe. Si hay afectados: borrar los dispositivos, revocar sesiones y restablecer credenciales.",
+     "src": [
+      [
+       "Huntress",
+       "https://www.huntress.com/blog/device-code-phishing-m365-registrations"
+      ],
+      [
+       "Help Net Security",
+       "https://helpnetsecurity.com/2026/12/04/microsoft-entra-id-device-code-phishing"
+      ],
+      [
+       "BleepingComputer",
+       "https://bleepingcomputer.com/news/security/device-code-phishing-campaign-plants-rogue-devices-in-305-entra-tenants"
+      ]
+     ],
+     "who": "Equipos de TI con Microsoft 365",
+     "why": "Cambiar la contraseña no basta: el atacante conserva la entrada hasta que se borra el dispositivo."
+    },
+    {
+     "tag": "Incidentes",
+     "cls": "info",
+     "title": "Accenture y Foxconn confirman sus brechas",
+     "plain": "Dos grandes empresas reconocen haber sufrido ataques después de que unos grupos de ransomware presumieran de ello.",
+     "body": "Accenture afirma que el problema se limita a un único entorno. Del lado de Foxconn, el grupo que lo reclamaba decía tener 12 GB de datos de empleados, proveedores y fábricas. Además, el fondo de pensiones de Nueva York (NYCERS) dice que un proveedor externo sufrió un ataque de ransomware, un día después de que INC Ransom reclamara datos de sus miembros.",
+     "todo": "Mira qué datos tuyos tienen tus proveedores y qué pasaría si les atacan. Muchas brechas entran por terceros.",
+     "src": [
+      [
+       "The Record",
+       "https://therecord.media/accenture-foxconn-ransomware-cyber"
+      ],
+      [
+       "BreachNews",
+       "https://breachnews.com/ransomware/nycers-vendor-ransomware-attack/"
+      ]
+     ],
+     "who": "Responsables de proveedores y compras",
+     "why": "Una brecha en un tercero expone tus datos aunque tu empresa esté bien protegida."
+    },
+    {
+     "tag": "Catálogo KEV",
+     "cls": "info",
+     "title": "CISA suma fallos de GeoServer y Drupal al KEV",
+     "plain": "CISA mantiene una lista de fallos que los atacantes ya están usando. Esos son los primeros que conviene parchear.",
+     "body": "A finales de noviembre, CISA añadió al catálogo dos fallos de GeoServer y uno de Drupal Core, con plazo hasta el 30 de noviembre para las agencias federales.",
+     "todo": "Cruza tu inventario con el catálogo KEV una vez por semana. Es el ejercicio de hoy.",
+     "note": "No he podido confirmar qué se añadió hoy, 9 de diciembre. Consulta el catálogo directamente en cisa.gov.",
+     "src": [
+      [
+       "Security Affairs",
+       "https://securityaffairs.com/?p=204185"
+      ]
+     ],
+     "who": "Cualquiera que parchee sistemas",
+     "why": "El KEV marca qué fallos ya se usan de verdad y ordena la cola de parches."
+    }
+   ],
+   "red": [
+    {
+     "tag": "Campaña",
+     "cls": "crit",
+     "title": "Falsas actualizaciones de Chrome en webs WordPress",
+     "plain": "Una web normal, pero hackeada, te dice que actualices Chrome. Es mentira, y lo que instalas da acceso al atacante.",
+     "body": "Según HackRead (9 de diciembre), un atacante compromete webs WordPress de pequeñas empresas para mostrar avisos falsos de actualización de Chrome. El ataque usa herramientas legítimas como Node.js, PowerShell y MeshAgent, y no necesita ningún correo de phishing.",
+     "todo": "El navegador se actualiza solo. Ninguna web debe pedirte que descargues una actualización.",
+     "src": [
+      [
+       "HackRead",
+       "https://hackread.com/new-fake-chrome-update-rusted-software-businesses/"
+      ]
+     ],
+     "who": "Usuarios y pequeñas empresas con web propia",
+     "why": "No hay un correo sospechoso que delate el ataque: viene de una web conocida."
+    },
+    {
+     "tag": "Exploits públicos",
+     "cls": "crit",
+     "title": "Dos exploits públicos: vBulletin y Active Directory",
+     "plain": "Cuando el código de ataque es público, cualquiera puede usarlo, no solo los expertos.",
+     "body": "vBulletin2Shell (CVE-2026-137330) permite ejecutar comandos sin iniciar sesión mediante una deserialización de objetos PHP. El investigador Duarte Santos publicó el exploit hacia el 1 de diciembre. Está corregido en las versiones 6.2.2, 6.2.3 y 6.2.4 Patch Level 1, y a 3 de diciembre no estaba en el KEV. Aparte, hay exploit público para CVE-2026-118148 en Active Directory Domain Services, que según Microsoft podría dar privilegios SYSTEM. No encontré informes de explotación de este último.",
+     "todo": "Si alojas un foro vBulletin, actualiza hoy. Un foro con el parche de junio no está protegido contra este fallo.",
+     "src": [
+      [
+       "BleepingComputer",
+       "https://www.bleepingcomputer.com/news/security/critical-vbulletin-flaw-lets-attackers-run-commands-without-logging-in/"
+      ],
+      [
+       "The Hacker News",
+       "https://thehackernews.com/2026/12/critical-vbulletin-flaw-gets-public.html"
+      ],
+      [
+       "Cyber Security News",
+       "https://cybersecuritynews.com/microsoft-active-directory-flaw-poc-released/"
+      ]
+     ],
+     "who": "Quien aloje foros vBulletin y administradores de Active Directory",
+     "why": "Un exploit público baja la barrera: ya no hace falta ser experto para atacar."
+    },
+    {
+     "tag": "Ransomware",
+     "cls": "warn",
+     "title": "INC Ransom presume de Nvidia y de un fondo de pensiones",
+     "plain": "Los grupos de ransomware roban datos y los publican para presionar. Que lo digan ellos no significa que sea cierto.",
+     "body": "INC Ransom afirma haber robado más de 650 GB de Nvidia, y la empresa no lo ha confirmado. Un rastreador contó 60 organizaciones anunciadas en webs de filtraciones de ransomware en 24 horas, a 7 de diciembre. Otros grupos reclaman datos de Kearfott y de Nestlé, con una exigencia de 80 millones de dólares.",
+     "note": "Todo lo de esta diapositiva son afirmaciones de los atacantes que las víctimas no han confirmado.",
+     "src": [
+      [
+       "Neowin",
+       "https://www.neowin.net/news/nvidia-allegedly-targeted-by-ransomware-group-650-gb-of-data-reportedly-stolen/"
+      ],
+      [
+       "RansomNews",
+       "https://ransomnews.com/ransomware-attacks-today/"
+      ]
+     ],
+     "who": "Directivos y equipos de respuesta a incidentes",
+     "why": "Las reclamaciones sirven de presión, y no siempre son ciertas."
+    },
+    {
+     "tag": "Espionaje",
+     "cls": "info",
+     "title": "Patchwork usa buzones hackeados para colar BADNEWS",
+     "plain": "El correo llega de un contacto real cuya cuenta está comprometida. Por eso engaña más.",
+     "body": "Group-IB atribuye a Patchwork, un grupo vinculado a India, campañas que usan buzones comprometidos y archivos RAR y LNK maliciosos para instalar la puerta trasera BADNEWS. Los objetivos incluyen gobierno y telecomunicaciones en Pakistán y países cercanos.",
+     "todo": "Desconfía de adjuntos comprimidos inesperados aunque vengan de un contacto conocido. Confírmalo por otro canal.",
+     "src": [
+      [
+       "Industrial Cyber",
+       "https://industrialcyber.co/ransomware/group-ib-exposes-patchwork-phishing-campaigns-using-compromised-mailboxes-to-deliver-badnews-backdoor/"
+      ]
+     ],
+     "who": "Gobierno, telecomunicaciones y quien reciba adjuntos comprimidos",
+     "why": "El remitente es real, así que el engaño es más difícil de detectar."
+    },
+    {
+     "tag": "Troyanos",
+     "cls": "info",
+     "title": "Falsos justificantes de pago y un phisher que se infectó solo",
+     "plain": "Un ZIP que parece un justificante de pago puede esconder un troyano.",
+     "body": "Unit 42 siguió del 17 de noviembre al 1 de diciembre una campaña de archivos ZIP disfrazados de resúmenes de pago que instalan el troyano Farfli RAT en Windows mediante DLL side-loading. Aparte, KELA destapó un phishing contra más de 170 bancos y cooperativas de crédito de EE. UU. e identificó al operador porque este se infectó con malware de una copia pirata de SendBlaster Pro, que filtró sus propios datos.",
+     "src": [
+      [
+       "mallory.ai (resumen)",
+       "https://mallory.ai/stories/01a25ab4-ae7b-7e91-9c0d-43337dd12892"
+      ],
+      [
+       "PC Central",
+       "https://pccentral.net/phishing-operator-exposes-themselves-infecting-pc-malware/"
+      ]
+     ],
+     "who": "Contabilidad y personal que recibe justificantes por correo",
+     "why": "Un adjunto de pago es un señuelo habitual, y funciona."
+    }
+   ],
+   "patch": [
+    {
+     "cve": "CVE-2026-145693",
+     "prod": "Microsoft Exchange (OWA)",
+     "cvss": "9.3",
+     "todo": "Sin parche definitivo. Mitigación de emergencia (EEMS o EOMT). Plazo CISA: 10 dic.",
+     "src": [
+      "BleepingComputer",
+      "https://bleepingcomputer.com/news/security/cisa-orders-feds-to-mitigate-exploited-exchange-flaw-by-thursday"
+     ]
+    },
+    {
+     "cve": "CVE-2026-142748",
+     "prod": "IIS y ASP.NET (NemesIIS)",
+     "cvss": "9.8",
+     "todo": "Parche del 8 dic. Exploit público.",
+     "src": [
+      "Tenable",
+      "https://www.tenable.com/blog/cve-2026-142748-nemesiis-faq-remote-code-execution-in-microsoft-iis-asp-net-framework"
+     ]
+    },
+    {
+     "cve": "CVE-2026-137330",
+     "prod": "vBulletin",
+     "cvss": "9.8",
+     "todo": "Actualizar a 6.2.2, 6.2.3 o 6.2.4 Patch Level 1.",
+     "src": [
+      "The Hacker News",
+      "https://thehackernews.com/2026/12/critical-vbulletin-flaw-gets-public.html"
+     ]
+    },
+    {
+     "cve": "CVE-2026-118148",
+     "prod": "Active Directory Domain Services",
+     "cvss": "—",
+     "todo": "Exploit público. Revisa el aviso de Microsoft.",
+     "src": [
+      "Cyber Security News",
+      "https://cybersecuritynews.com/microsoft-active-directory-flaw-poc-released/"
+     ]
+    },
+    {
+     "cve": "CVE-2026-139934",
+     "prod": "Azure API Management",
+     "cvss": "—",
+     "todo": "En el KEV desde el 4 de diciembre.",
+     "src": [
+      "DEV Community",
+      "https://dev.to/devaland/actively-exploited-this-week-6-new-cisa-kev-entries-30-november-to-6-december-2026-4788"
+     ]
+    }
+   ],
+   "exercise": {
+    "title": "Caza de dispositivos falsos con una expresión regular",
+    "intro": "Practica con datos inventados lo que hace un analista con los registros de Entra ID.",
+    "steps": [
+     "Crea un CSV de ejemplo con 10 dispositivos. Que 2 se llamen MH- seguido de 16 caracteres hexadecimales en mayúsculas.",
+     "Escribe la expresión regular que reconoce solo esos nombres.",
+     "Pruébala con grep -E o, si usas Splunk, con una búsqueda que aplique la expresión sobre el campo del nombre.",
+     "Añade la condición de la compilación 10.0.19041.928 para reducir falsos positivos.",
+     "Escribe en una frase por qué cambiar la contraseña no basta para echar al atacante."
+    ]
+   },
+   "term": {
+    "t": "PRT",
+    "d": "Primary Refresh Token. Es una llave que mantiene abierta tu sesión de Microsoft en un dispositivo para que no tengas que identificarte cada vez. Si un atacante consigue registrar un dispositivo falso y obtener una, puede seguir entrando aunque cambies la contraseña."
+   }
+  }
+ ]
+}
