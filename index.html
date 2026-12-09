@@ -216,7 +216,23 @@ pre.hex{font:400 .76rem/1.6 var(--f-mono);color:#9fd0ff;overflow-x:auto;white-sp
 .stream-key{display:none;padding:0 16px 14px;font:400 .76rem var(--f-mono);color:var(--mute)}
 .ws.follow .stream-key{display:block}
 
-/* password lab */
+/* suricata rule lab + incident report */
+.rule{margin-top:16px;padding:20px}
+.rule h3{font:700 1rem var(--f-display);margin-bottom:.4rem}
+.rule textarea{width:100%;min-height:92px;resize:vertical;background:#0a1028;border:1px solid var(--line);border-radius:8px;color:#c7d3ff;font:400 .86rem/1.6 var(--f-mono);padding:12px 14px;margin-top:10px}
+.rule textarea:focus{outline:none;border-color:var(--amber)}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.presets button{font:500 .74rem var(--f-mono);padding:5px 10px;color:var(--mute)}
+.res{margin-top:14px;font:400 .82rem/1.6 var(--f-mono);min-height:3.2em}
+.res .ok{color:var(--amber);font-weight:700}.res .bad{color:var(--red)}
+.res pre{background:#0a1028;border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:8px;color:#9fd0ff;white-space:pre-wrap;word-break:break-word;font:400 .76rem/1.6 var(--f-mono)}
+table.pk tr.hit td{background:rgba(255,194,77,.17)}
+table.pk tr.hit td:first-child{box-shadow:inset 3px 0 var(--amber)}
+.mitre{font:500 .76rem var(--f-mono);color:var(--violet)}
+.rep-btn{margin-top:12px;font:500 .78rem var(--f-mono);border-color:var(--blue);color:#a8d2ff}
+.detail details{margin-top:10px}
+.detail summary{cursor:pointer;font:500 .74rem var(--f-mono);color:var(--mute)}
+
 .pw{display:grid;grid-template-columns:1fr 1.15fr;gap:16px;margin-top:2rem}
 .pw .card{padding:20px;min-width:0}
 .pw h3{font:700 1rem var(--f-display);margin-bottom:.8rem}
@@ -371,6 +387,14 @@ nav .wrap,.wrap{padding-inline:0}
       <div class="pk-split"><div><h3>Capas del paquete</h3><ul class="tree" id="tree"></ul></div><div><h3>Bytes de la aplicación</h3><pre class="hex" id="hex"></pre></div></div>
       <div class="stream-key"><span class="red">rojo</span> = Kali → servidor · <span class="blue">azul</span> = servidor → Kali</div>
       <div class="stream" id="stream"></div>
+    </div>
+    <div class="card rule">
+      <h3>Escribe la regla que lo habría cazado</h3>
+      <p style="color:var(--mute);font-size:.92rem">Sintaxis de Suricata. Cada cambio se prueba al instante contra los 14 paquetes de arriba, que se marcan en ámbar cuando coinciden.</p>
+      <label for="rule" class="mono" style="font-size:.74rem;color:var(--mute);display:block;margin-top:10px">Regla</label>
+      <textarea id="rule" spellcheck="false" autocomplete="off"></textarea>
+      <div class="presets" id="presets" role="group" aria-label="Reglas de ejemplo"></div>
+      <div class="res" id="res" aria-live="polite"></div>
     </div>
     <p class="note">Captura generada a mano a partir del comportamiento conocido del exploit, para practicar el análisis.</p>
   </div>
@@ -599,6 +623,9 @@ var RULES=[
   act:"Rotar todas las credenciales del host y revisar movimientos laterales."}
 ];
 var SEV={low:"BAJA",med:"MEDIA",high:"ALTA",crit:"CRÍTICA"};
+var MITRE={"ET SCAN Nmap SYN scan":"T1046 · Network Service Discovery","SSH fuerza bruta (Hydra)":"T1110.001 · Password Guessing","FTP vsftpd 2.3.4 backdoor":"T1190 · Exploit Public-Facing Application","SQLi UNION SELECT (sqlmap)":"T1190 · Exploit Public-Facing Application","Nikto escaneo web":"T1595.002 · Vulnerability Scanning","Shell inversa saliente :4444":"T1571 · Non-Standard Port","ICMP inusual (ping sweep)":"T1018 · Remote System Discovery","Telnet en texto claro":"T1040 · Network Sniffing","Hash exfiltrado (John the Ripper)":"T1003.008 · /etc/passwd y /etc/shadow"};
+RULES.forEach(function(r){r.m=MITRE[r.n]||""});
+function report(e){var r=e.r;return["INFORME DE INCIDENTE #"+e.tx,"Severidad: "+SEV[r.s],"Regla: "+r.n,"Hora: "+e.t+" (laboratorio)","Flujo: "+r.src+" -> "+r.dst,"Detectado por: "+r.tool,"MITRE ATT&CK: "+r.m,"","Qué ocurrió: "+r.what,"Acción recomendada: "+r.act,"","Búsqueda en Splunk:",r.spl].join("\n")}
 var counts={low:0,med:0,high:0,crit:0};
 var buckets=[];for(var q=0;q<40;q++)buckets.push(0);
 var events=[],selected=null,paused=false,seq=0;
@@ -633,7 +660,8 @@ function renderDetail(){
   var e=selected;if(!e)return;var r=e.r;
   detEl.innerHTML='<h3>'+r.n+'</h3><span class="pill s-'+r.s+'" style="padding:2px 10px">'+SEV[r.s]+'</span>'+
    '<dl><dt>Qué significa</dt><dd>'+r.what+'</dd><dt>Detectado por</dt><dd>'+r.tool+' · ticket #'+e.tx+'</dd>'+
-   '<dt>Búsqueda en Splunk</dt><dd><pre>'+r.spl.replace(/</g,"&lt;")+'</pre></dd><dt>Qué haría</dt><dd>'+r.act+'</dd></dl>';
+   '<dt>MITRE ATT&amp;CK</dt><dd class="mitre">'+r.m+'</dd><dt>Búsqueda en Splunk</dt><dd><pre>'+r.spl.replace(/</g,"&lt;")+'</pre></dd><dt>Qué haría</dt><dd>'+r.act+'</dd></dl>'+
+   '<button type="button" class="rep-btn" id="repbtn">Copiar informe</button><details id="repdet"><summary>Ver informe</summary><pre>'+report(e).replace(/</g,"&lt;")+'</pre></details>';
 }
 function renderSpark(){
   var mx=Math.max(4,Math.max.apply(null,buckets)),w=300,h=80,pts=buckets.map(function(v,i){return [i*(w/(buckets.length-1)),h-6-(v/mx)*(h-16)]});
@@ -655,6 +683,11 @@ function inject(idx){
   renderCounts();renderLog(e.id);renderDetail();renderSpark();
   toast('Alerta nueva en el SOC: <b>'+r.n+'</b> · <a href="#soc">verla</a>');
 }
+detEl.addEventListener("click",function(ev){
+  if(ev.target.id!=="repbtn"||!selected)return;
+  var txt=report(selected),done=function(){toast("Informe copiado al portapapeles")},fail=function(){var d=$("#repdet");if(d)d.open=true;toast("No se pudo copiar. Selecciona el texto del informe.")};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,fail);else fail()}catch(x){fail()}
+});
 logEl.addEventListener("click",function(ev){var li=ev.target.closest("li");if(li)select(li.dataset.id)});
 logEl.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){var li=ev.target.closest("li");if(li){ev.preventDefault();select(li.dataset.id);var n=logEl.querySelector('[data-id="'+li.dataset.id+'"]');if(n)n.focus()}}});
 $("#pause").addEventListener("click",function(){paused=!paused;this.textContent=paused?"Reanudar":"Pausar";this.setAttribute("aria-pressed",paused)});
@@ -881,6 +914,85 @@ document.querySelector(".filters").addEventListener("click",function(e){
     [].forEach.call(this.children,function(x){x.setAttribute("aria-pressed",x===b)});
     ws.classList.toggle("follow",b.dataset.v==="stream");
   });
+
+  /* Suricata rule tester */
+  var PRESETS=[
+   ["Puerto del backdoor","alert tcp any any -> $HOME_NET 6200 (msg:\"Conexión al puerto del backdoor vsftpd\"; flags:S; sid:1000001; rev:1;)"],
+   ["Sonrisa en USER","alert ftp any any -> any 21 (msg:\"vsftpd 2.3.4 backdoor: usuario con :)\"; content:\"USER \"; content:\":)\"; sid:1000002; rev:1;)"],
+   ["Shell devuelve root","alert tcp $HOME_NET 6200 -> any any (msg:\"Shell de root en puerto 6200\"; content:\"uid=0\"; sid:1000003; rev:1;)"],
+   ["Con $EXTERNAL_NET","alert tcp $EXTERNAL_NET any -> $HOME_NET 6200 (msg:\"Entrada a 6200 desde fuera\"; sid:1000004; rev:1;)"]
+  ];
+  function ip2n(a){var q=a.split(".");return((+q[0]<<24)|(+q[1]<<16)|(+q[2]<<8)|+q[3])>>>0}
+  function ipIn(ip,spec){
+    var neg=false;spec=spec.trim();if(spec[0]==="!"){neg=true;spec=spec.slice(1)}
+    var ok;
+    if(spec==="any")ok=true;
+    else if(spec==="$HOME_NET")ok=ipIn(ip,"192.168.56.0/24");
+    else if(spec==="$EXTERNAL_NET")ok=!ipIn(ip,"192.168.56.0/24");
+    else if(spec[0]==="["){ok=spec.slice(1,-1).split(",").some(function(x){return ipIn(ip,x)})}
+    else if(spec.indexOf("/")>-1){var pr=spec.split("/"),bits=+pr[1],mask=bits===0?0:(~0<<(32-bits))>>>0;ok=(ip2n(ip)&mask)===(ip2n(pr[0])&mask)}
+    else ok=ip===spec;
+    return neg?!ok:ok;
+  }
+  function portIn(pt,spec){
+    var neg=false;spec=spec.trim();if(spec[0]==="!"){neg=true;spec=spec.slice(1)}
+    var ok;
+    if(spec==="any")ok=true;
+    else if(spec[0]==="["){ok=spec.slice(1,-1).split(",").some(function(x){return portIn(pt,x)})}
+    else if(spec.indexOf(":")>-1){var r=spec.split(":");ok=pt>=(r[0]===""?0:+r[0])&&pt<=(r[1]===""?65535:+r[1])}
+    else ok=pt===+spec;
+    return neg?!ok:ok;
+  }
+  function parseRule(t){
+    var m=t.trim().match(/^(alert|drop|pass|reject)\s+(\w+)\s+(\S+)\s+(\S+)\s+(->|<>)\s+(\S+)\s+(\S+)\s*\(([\s\S]*)\)\s*$/);
+    if(!m)return{err:"No reconozco la forma. Debe ser: acción protocolo origen puerto -> destino puerto (opciones;)"};
+    var r={action:m[1],proto:m[2].toLowerCase(),src:m[3],sp:m[4],dir:m[5],dst:m[6],dp:m[7],contents:[],nocase:false,msg:"",sid:"0",flags:null};
+    if(["tcp","ftp","ip","udp","icmp","http"].indexOf(r.proto)<0)return{err:"Protocolo «"+r.proto+"» no soportado en este probador (usa tcp, ftp o ip)."};
+    var opts=[],cur="",q=false,body=m[8];
+    for(var i=0;i<body.length;i++){var ch=body[i];if(ch==='"')q=!q;if(ch===";"&&!q){opts.push(cur);cur=""}else cur+=ch}
+    if(cur.trim())return{err:"Falta el «;» al final de la última opción."};
+    opts.forEach(function(o){
+      o=o.trim();if(!o)return;
+      var kv=o.match(/^(\w+)\s*:\s*([\s\S]*)$/),k=kv?kv[1]:o,v=kv?kv[2].trim():"";
+      var sv=v.replace(/^"([\s\S]*)"$/,"$1");
+      if(k==="msg")r.msg=sv;else if(k==="sid")r.sid=sv;else if(k==="content")r.contents.push(sv);else if(k==="nocase")r.nocase=true;
+      else if(k==="flags")r.flags=sv.replace(/[^SAPFRU]/g,"").split("").sort().join("");
+    });
+    return r;
+  }
+  function pFlags(p){var o=[];if(p[6].indexOf("SYN")>-1)o.push("S");if(p[6].indexOf("ACK")>-1)o.push("A");if(p[6].indexOf("PSH")>-1)o.push("P");return o.sort().join("")}
+  function matches(r,p){
+    if(r.proto==="ftp"&&p[3]!=="FTP")return false;
+    if(r.proto!=="ftp"&&r.proto!=="tcp"&&r.proto!=="ip")return false;
+    var fwd=ipIn(p[1],r.src)&&portIn(p[7],r.sp)&&ipIn(p[2],r.dst)&&portIn(p[8],r.dp);
+    var rev=r.dir==="<>"&&ipIn(p[2],r.src)&&portIn(p[8],r.sp)&&ipIn(p[1],r.dst)&&portIn(p[7],r.dp);
+    if(!fwd&&!rev)return false;
+    if(r.flags!==null&&pFlags(p)!==r.flags)return false;
+    for(var i=0;i<r.contents.length;i++){
+      var pay=p[9],c=r.contents[i];
+      if(r.nocase){pay=pay.toLowerCase();c=c.toLowerCase()}
+      if(pay.indexOf(c)<0)return false;
+    }
+    return true;
+  }
+  var ruleEl=$("#rule"),resEl=$("#res");
+  function evalRule(){
+    var r=parseRule(ruleEl.value),rows=tb.children,hits=[];
+    [].forEach.call(rows,function(x){x.classList.remove("hit")});
+    if(r.err){resEl.innerHTML='<span class="bad">'+esc(r.err)+'</span>';return}
+    P.forEach(function(p,i){if(matches(r,p)){hits.push(i);rows[i].classList.add("hit")}});
+    if(!hits.length){
+      resEl.innerHTML='<span class="bad">0 de '+P.length+' paquetes coinciden.</span> '+(ruleEl.value.indexOf("$EXTERNAL_NET")>-1?"El atacante está dentro de 192.168.56.0/24, así que para Suricata no es «externo». Prueba con <b>any</b>.":"Revisa direcciones, puertos, flags y el texto de content.");
+      return;
+    }
+    var out=hits.slice(0,4).map(function(i){var p=P[i];return"[**] [1:"+r.sid+":1] "+esc(r.msg||"sin msg")+" [**] {"+(p[3]==="FTP"?"TCP":p[3])+"} "+p[1]+":"+p[7]+" -> "+p[2]+":"+p[8]}).join("\n");
+    resEl.innerHTML='<span class="ok">'+hits.length+' de '+P.length+' paquetes coinciden</span> (nº '+hits.map(function(i){return i+1}).join(", ")+')<pre>'+out+'</pre>';
+  }
+  $("#presets").innerHTML=PRESETS.map(function(p,i){return'<button type="button" data-i="'+i+'">'+p[0]+'</button>'}).join("");
+  $("#presets").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;ruleEl.value=PRESETS[+b.dataset.i][1];evalRule()});
+  ruleEl.addEventListener("input",evalRule);
+  ruleEl.value=PRESETS[0][1];
+  evalRule();
   show(4);
 })();
 
