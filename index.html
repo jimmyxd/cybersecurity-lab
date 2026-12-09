@@ -2,7 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e1a">
+<meta name="color-scheme" content="dark">
 <title>Cybersecurity Lab</title>
 <meta name="claude:search" content="Portfolio interactivo de un laboratorio de ciberseguridad con enfoque en SOC, pentesting y análisis defensivo. Incluye un panel SOC simulado con alertas en vivo, una cadena de ataque clicable, un catálogo de herramientas Blue Team y Red Team, la topología del laboratorio y una terminal falsa. Estilo oscuro de centro de operaciones de seguridad.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -173,8 +175,8 @@ footer{padding:56px 0 64px;text-align:center;font:400 .78rem var(--f-mono);color
 
 /* progress + toast */
 #prog{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--blue),var(--red));z-index:50}
-#toast{position:fixed;right:16px;bottom:16px;z-index:40;background:var(--panel);border:1px solid var(--red);border-radius:10px;padding:12px 16px;font:500 .8rem var(--f-mono);max-width:min(340px,100% - 32px);transform:translateY(140%);transition:transform .35s;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-#toast.on{transform:none}
+#toast{position:fixed;right:16px;bottom:16px;z-index:40;background:var(--panel);border:1px solid var(--red);border-radius:10px;padding:12px 16px;font:500 .8rem var(--f-mono);max-width:min(340px,100% - 32px);transform:translateY(140%);opacity:0;visibility:hidden;transition:transform .35s,opacity .35s,visibility .35s;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#toast.on{transform:none;opacity:1;visibility:visible}
 #toast a{color:var(--amber)}
 nav a.l.on{color:var(--ink);background:var(--panel);box-shadow:inset 0 -2px 0 var(--blue)}
 
@@ -236,6 +238,38 @@ table.jt .no{color:var(--blue)}
 .jbar span{font:400 .78rem var(--f-mono);color:var(--mute)}
 #jlog{font:400 .76rem/1.5 var(--f-mono);color:var(--mute);min-height:40px;margin-top:10px;word-break:break-word}
 
+
+/* every device: touch, notch, large screens, older engines */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent}
+nav{-webkit-backdrop-filter:blur(12px)}
+nav .wrap,.wrap{padding-inline:0}
+@supports (padding:max(0px)){
+  nav{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+  footer{padding-bottom:max(64px,env(safe-area-inset-bottom))}
+  #toast{right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom))}
+}
+.log li.sv-low{border-left-color:var(--blue)}.log li.sv-med{border-left-color:var(--amber)}.log li.sv-high{border-left-color:var(--red)}.log li.sv-crit{border-left-color:var(--violet)}
+@media (hover:none){
+  .log li:hover,table.pk tr:hover td,nav a.l:hover{background:transparent}
+}
+@media (pointer:coarse){
+  button,nav a.l{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+  .chain button{display:flex;justify-content:flex-start;align-items:flex-start}
+  .log li{min-height:48px}
+  table.pk td{padding-block:12px}
+  input,.field{font-size:16px!important;min-height:44px}
+  .quick{gap:8px}
+}
+@media (min-width:1600px){
+  body{font-size:18px}
+  .wrap{width:min(1440px,100% - 64px)}
+  .stat b{font-size:2.3rem}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .hero{padding:32px 0}
+  nav{position:static}
+}
 @media (max-width:900px){
   .soc,.duel,.two,.pw,.pk-split{grid-template-columns:1fr}
   .pk-split>div+div{border-left:0;border-top:1px solid var(--line)}
@@ -505,6 +539,8 @@ var BLUE="#52a8ff", RED="#ff6a5c";
   }
   size();frame();
   window.addEventListener("resize",function(){size();if(RM)frame()});
+  c.parentNode.addEventListener("touchmove",function(e){var t=e.touches[0],r=c.getBoundingClientRect();mouse.x=t.clientX-r.left;mouse.y=t.clientY-r.top},{passive:true});
+  c.parentNode.addEventListener("touchend",function(){mouse.x=mouse.y=-999});
   c.parentNode.addEventListener("mousemove",function(e){var r=c.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top});
 })();
 
@@ -587,7 +623,7 @@ function renderCounts(){
 function renderLog(newId){
   var h="";
   events.slice(0,14).forEach(function(e){
-    h+='<li tabindex="0" role="button" data-id="'+e.id+'" class="'+(selected&&selected.id===e.id?"sel ":"")+(e.id===newId?"new":"")+'">'+
+    h+='<li tabindex="0" role="button" data-id="'+e.id+'" class="sv-'+e.r.s+' '+(selected&&selected.id===e.id?"sel ":"")+(e.id===newId?"new":"")+'">'+
        '<span class="t">'+e.t+'</span><span class="pill s-'+e.r.s+'">'+SEV[e.r.s]+'</span>'+
        '<span class="m">'+e.r.n+'<small>'+e.r.src+' → '+e.r.dst+'</small></span></li>';
   });
